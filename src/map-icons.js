@@ -21,6 +21,64 @@ const TYPES = {
   魔法师塔: "sorcerers-rise",
   鳞片商人: "scale-bearing-merchant",
 };
+const BASE_AFFINITIES = {
+  "Camp - Flame Chariots": "fire",
+  "Camp - Frenzied Flame Troll": "madness",
+  "Camp - Redmane Knights": "fire",
+  "Camp - Royal Army Knights": "lightning",
+  "Fort - Crystalians": "magic",
+  "Great Church - Fire Monk": "fire",
+  "Great Church - Oracle Envoys": "holy",
+  "Ruins - Albinauric Archers": "frostbite",
+  "Ruins - Albinaurics": "holy",
+  "Ruins - Ancient Heroes of Zamor": "frostbite",
+  "Ruins - Battlemages": "magic",
+  "Ruins - Beastmen of Farum Azula": "lightning",
+  "Ruins - Depraved Perfumer": "poison",
+  "Ruins - Perfumer": "poison",
+  "Ruins - Runebear": "sleep",
+  "Ruins - Sanguine Noble": "bleed",
+  "Ruins - Wormface": "death",
+  "村落 - 黑焰修习武士": "fire",
+  "村落 - 祖灵之民战士": "lightning",
+  "村落 - 死骑士": "lightning",
+  "大教堂 - 雷": "lightning",
+  "村落 - 神鸟战士": "holy",
+  "大教堂 - 圣": "holy",
+  "村落 - 噩兆之子猎人": "poison",
+  "洞窟 - 腐败眷属": "poison",
+  "洞窟 - 蜘蛛和蝎子": "poison",
+  "遗迹 - 毒": "poison",
+  "村落 - 血怪": "bleed",
+  "洞窟 - 鲜血贵族": "bleed",
+  "遗迹 - 出血": "bleed",
+  "洞窟 - 寒冰鳌虾": "frostbite",
+  "大教堂 - 冻伤": "frostbite",
+  "洞窟 - 流放民族": "madness",
+  "洞窟 - 尊腐骑士": "rot",
+  "洞窟 - 杜鹃骑士": "sleep",
+  "大教堂 - 睡眠": "sleep",
+  "遗迹 - 睡眠": "sleep",
+  "遗迹 - 魔法": "magic"
+};
+
+export const affinityNames = {
+  fire: "火焰", lightning: "雷电", madness: "癫火", magic: "魔力", holy: "神圣",
+  frostbite: "冻伤", poison: "毒", bleed: "出血", rot: "猩红腐败", sleep: "睡眠", death: "咒死",
+};
+
+export function pointAffinity(point, records) {
+  if (point.category !== "Major Base") return "";
+  let common = "";
+  for (const record of records) {
+    const slot = record.slots.find(s => s.key === point.key);
+    const affinity = BASE_AFFINITIES[slot?.value];
+    if (!affinity || (common && common !== affinity)) return "";
+    common = affinity;
+  }
+  return common;
+}
+
 export function typeIcon(value) {
   return TYPES[value?.split(" - ")[0]] || null;
 }

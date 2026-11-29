@@ -6,12 +6,14 @@ import {
   warmMapPreviews,
 } from "./map-tiles.js?v=perf-1";
 import {
+  affinityNames,
+  pointAffinity,
   merchantEmphasis,
   pointIcon,
   typeIcon,
   iconPath,
   iconLabel,
-} from "./map-icons.js?v=merchant-1";
+} from "./map-icons.js?v=affinity-1";
 import { isBaseEnemy, pointTitle } from "./map-presentation.js?v=boss-priority-1";
 import { towerFloors } from "./map-tower.js?v=towers-1";
 import { queryMaps } from "./map-query.js?v=perf-1";
@@ -528,6 +530,8 @@ export async function createAtlas({ data, zh, getState, change }) {
     header.firstChild.id = "atlas-point-title";
     header.append(btn("关闭", close));
     const content = [header];
+    const affinity = pointAffinity(point, records);
+    if (affinity) content.push(el("p", `${affinityNames[affinity]}属性`, "point-certainty"));
     if (merchantKind) {
       const link = el("a", "检索商人货物", "merchant-map-link");
       link.href = `merchant.html?shop=${merchantKind}`;
@@ -1022,7 +1026,9 @@ export async function createAtlas({ data, zh, getState, change }) {
         );
       b.dataset.point = point.id;
       b.dataset.merchant = merchantEmphasis(icon);
-      if (b.dataset.icon !== icon) {
+      const affinity = icon === "unknown" ? "" : pointAffinity(point, records);
+      if (b.dataset.icon !== icon || b.dataset.affinity !== affinity) {
+        b.dataset.affinity = affinity;
         b.dataset.icon = icon;
         const path = iconPath(icon);
         b.classList.toggle("atlas-unknown", !path);
@@ -1033,11 +1039,19 @@ export async function createAtlas({ data, zh, getState, change }) {
           img.alt = "";
           img.draggable = false;
           b.append(img);
+          if (affinity) {
+            const badge = el("img", "", "atlas-affinity");
+            badge.src = `assets/map-icons/affinity/${affinity}.webp`;
+            badge.alt = "";
+            badge.draggable = false;
+            b.append(badge);
+          }
         }
       }
       const headline = label(point, true);
       b.setAttribute("aria-label", headline || label(point) || iconLabel(icon));
-      b.setAttribute("aria-description", zh(point.location || point.spawn));
+      const location = zh(point.location || point.spawn);
+      b.setAttribute("aria-description", affinity ? `${affinityNames[affinity]}属性 · ${location}` : location);
       b.classList.toggle("observed", observed(point));
       b.classList.toggle(
         "inferred",

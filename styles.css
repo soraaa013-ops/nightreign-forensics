@@ -2365,3 +2365,15 @@ footer {
 .encounter-pin [data-symbol="wood"] { background: #6c1847; color: #fff5fc; }
 .encounter-pin [data-symbol="plague"] { background: #302654; color: #ffea9f; }
 #atlas-wood-key b { color: #ffb2dd; }
+
+.map-page .atlas-point img.atlas-affinity {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: clamp(11px, 43%, 17px);
+  height: clamp(11px, 43%, 17px);
+  border-radius: 50%;
+  background: #152021;
+  box-shadow: 0 0 0 1px #dfd7b9;
+  filter: none;
+}

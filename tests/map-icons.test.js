@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { pointIcon, typeIcon, iconPath } from "../src/map-icons.js";
+import { pointAffinity, pointIcon, typeIcon, iconPath } from "../src/map-icons.js";
 const facts = JSON.parse(fs.readFileSync("data/map-icons.json")).records;
 const p = { key: "site", category: "Major Base" },
   state = { observations: [] };
@@ -68,4 +68,16 @@ test("all imported icon facts and original assets exist, with both boss variants
       m.sha256,
     );
   assert.ok(manifest.every((m) => fs.existsSync(`assets/map-icons/${m.file}`)));
+});
+
+test("affinity requires agreement for the site and stays scoped to buildings", () => {
+  const layouts = (...values) => values.map(value => ({ slots: [{ key: p.key, value }] }));
+  assert.equal(pointAffinity(p, layouts("Camp - Frenzied Flame Troll")), "madness");
+  assert.equal(pointAffinity(p, layouts("Camp - Elder Lion")), "");
+  assert.equal(pointAffinity(p, layouts("Camp - Frenzied Flame Troll", "Camp - Flame Chariots")), "");
+  assert.equal(pointAffinity(p, layouts("Camp - Flame Chariots", "Camp - Redmane Knights")), "fire");
+  assert.equal(pointAffinity(p, layouts("遗迹 - 睡眠", null)), "");
+  assert.equal(pointAffinity(p, layouts("大教堂 - 圣")), "holy");
+  assert.equal(pointAffinity(p, layouts("洞窟 - 流放民族")), "madness");
+  assert.equal(pointAffinity({ ...p, category: "Field Boss" }, layouts("Camp - Frenzied Flame Troll")), "");
 });

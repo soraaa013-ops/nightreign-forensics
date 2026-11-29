@@ -115,3 +115,5 @@ with the ownership and sources documented above.
 `data/sources/merchants/catalog.json` 与 `data/merchant-zh.json` 是事实及中文名称快照；`provenance.json` 记录公开页面资源标识与校验和。来源编号 1–21 是商人货物组合编号，不是地图编号。目录只列随组合变化的商品，不代表固定补给品的完整库存。
 
 交叉参考 [Hushade/nightreign-merchants-master](https://github.com/Hushade/nightreign-merchants-master/tree/53e0413027f8c06f6383605a68a2efa26f8ac11e) 的三份 CSV，按其 MIT 许可证保存于来源目录，许可全文为同目录 `LICENSE`。该表使用零起始编号，且部分对应关系与当前目录不同，因此不混合两套编号或用其缺失项推断无货。旧表只用于交叉核对，不作为网页运行数据。
+
+据点属性角标使用 [nightreign-mapgen 的游戏状态图标](https://github.com/RandomAlicia/nightreign-mapgen/tree/4f878b1f23dbd73c0feb2b8ca5d5444f44ef065e/assets/icon/status)，缩为 48 像素 WebP。基础据点属性按[该版本的据点索引](https://github.com/RandomAlicia/nightreign-mapgen/blob/4f878b1f23dbd73c0feb2b8ca5d5444f44ef065e/data/index.json)中的建筑图标取值。扩展教堂和遗迹使用本地参数的明确属性；村落和洞窟依据 [Nightreign Seed Finder](https://nightreign-seed-finder.com/) 的 forge、marsh 图标，按相同种子与槽位对应[敌人记录](https://nightreign-seed-finder.com/data/trusted/v2/poiLabels.assignments_v2.json)。
