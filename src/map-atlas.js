@@ -229,8 +229,13 @@ export async function createAtlas({ data, zh, getState, change }) {
     viewport.dataset.zoom = String(zoom);
     $("atlas-scale").textContent =
       level === 2 ? "近看" : level === 1 ? "区域" : "全图";
-    const compactOverview = width <= 650 && size < 800 && layerMode === "all";
-    const nameLimit = width < 360 ? 3 : 5;
+    const phone = width <= 650 ||
+      (height <= 500 && window.matchMedia("(pointer: coarse)").matches);
+    const labelSize = Math.min(14, 11.5 + 1.5 * Math.log2(zoom));
+    viewport.style.setProperty("--atlas-name-size", phone ? `${labelSize}px` : "12px");
+    const compactOverview = phone && size < 800 && layerMode === "all";
+    // Reserve more label space as the map's projected area grows.
+    const nameLimit = Math.max(3, Math.round(size * size / 18000));
     namesToggle.hidden = !compactOverview ||
       buttons.filter(item => item.headline).length <= nameLimit;
     $("atlas-scale").hidden = !namesToggle.hidden;

@@ -2250,8 +2250,9 @@ footer {
 .atlas-map-label {
   width: max-content;
   max-width: 156px;
-  padding: 3px 6px;
-  line-height: 16px;
+  font-size: var(--atlas-name-size, 12px);
+  padding: 0.22em 0.42em;
+  line-height: 1.33;
   overflow-wrap: anywhere;
 }
 #atlas-viewport[data-map-pending] #atlas-labels {

@@ -25,7 +25,7 @@ with sync_playwright() as p:
  for width,height in [(320,568),(390,844),(1280,720),(1440,900)]:
   page.set_viewport_size({'width':width,'height':height});page.goto(BASE+'/map.html?'+urlencode({'q':json.dumps(q)}));expect(page.locator('.atlas-map-label').first).to_be_visible()
   if width <= 650:
-   limit = 3 if width < 360 else 5
+   limit = round(width * width / 18000)
    assert page.locator('.atlas-map-label').count() <= limit
    expect(page.locator('.atlas-map-label[data-for="Field Boss - Castle Rooftop"]')).to_be_visible()
    page.get_by_role('button',name='全部名称',exact=True).click()
@@ -35,7 +35,16 @@ with sync_playwright() as p:
   if width <= 650:
    page.get_by_role('button',name='精简名称',exact=True).click()
    assert page.locator('.atlas-map-label').count() <= limit
-  for _ in range(4):disjoint(page);page.locator('#atlas-in').click()
+  font_size = lambda: page.locator('.atlas-map-label').first.evaluate('(e)=>parseFloat(getComputedStyle(e).fontSize)')
+  sizes = [font_size()]
+  for _ in range(4):
+   disjoint(page);page.locator('#atlas-in').click();sizes.append(font_size())
+  if width <= 650:
+   assert 11.5 == sizes[0] < sizes[1] < sizes[2] < sizes[3] <= sizes[4] == 14, sizes
+   page.locator('#atlas-fit').click()
+   assert font_size() == sizes[0]
+  else:
+   assert sizes == [12] * 5
   disjoint(page)
   assert all(not any(t in text for t in ['小型据点','大型据点','圣人桥','候选：']) for text in page.locator('.atlas-map-label').all_text_contents())
  assert not errors,errors;b.close();print('PASS confirmed boss plus icon, church icon plus golem, type-only silence, undo, inference and multi-screen collision avoidance')
