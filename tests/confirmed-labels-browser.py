@@ -24,9 +24,17 @@ with sync_playwright() as p:
  sample=json.loads((ROOT/'data/map-data.json').read_text())['records'][0];q={k:sample[k] for k in ['nightlord','mapType','spawn']};q['observations']=[{k:s[k] for k in ['key','category','value']} for s in sample['slots'] if s['value']]
  for width,height in [(320,568),(390,844),(1280,720),(1440,900)]:
   page.set_viewport_size({'width':width,'height':height});page.goto(BASE+'/map.html?'+urlencode({'q':json.dumps(q)}));expect(page.locator('.atlas-map-label').first).to_be_visible()
+  if width <= 650:
+   limit = 3 if width < 360 else 5
+   assert page.locator('.atlas-map-label').count() <= limit
+   expect(page.locator('.atlas-map-label[data-for="Field Boss - Castle Rooftop"]')).to_be_visible()
+   page.get_by_role('button',name='全部名称',exact=True).click()
   for slot in sample['slots']:
    if slot['category']=='Field Boss' and slot['value']:
     expect(page.locator('.atlas-map-label[data-for="'+slot['key']+'"]')).to_be_visible()
+  if width <= 650:
+   page.get_by_role('button',name='精简名称',exact=True).click()
+   assert page.locator('.atlas-map-label').count() <= limit
   for _ in range(4):disjoint(page);page.locator('#atlas-in').click()
   disjoint(page)
   assert all(not any(t in text for t in ['小型据点','大型据点','圣人桥','候选：']) for text in page.locator('.atlas-map-label').all_text_contents())

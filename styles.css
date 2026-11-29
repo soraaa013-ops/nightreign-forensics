@@ -1136,7 +1136,9 @@ footer {
 }
 .encounter-pin [data-symbol="2"] { background: #64e4ff; border-radius: 3px; }
 @media (max-width: 650px) {
-  #atlas-bosses { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #atlas-bosses { gap: 2px 8px; }
+  #atlas-bosses > div { align-items: start; }
+  #atlas-bosses span { overflow-wrap: anywhere; }
   .encounters { font-size: 11px; }
 }
 #atlas-tiles img {
@@ -2331,4 +2333,20 @@ footer {
 @media (max-width: 800px) {
   .map-page .atlas { height: calc(100svh - 48px); }
   .atlas-toolbar { height: 42px; }
+}
+
+
+#atlas-names {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  min-height: 40px;
+  padding: 4px 14px;
+  border: 1px solid #667a79;
+  border-radius: 8px;
+  background: #203237ed;
+  color: #edf0e8;
+  font-size: 13px;
 }

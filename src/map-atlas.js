@@ -191,6 +191,14 @@ export async function createAtlas({ data, zh, getState, change }) {
       apply({ ...getState(), spawn: point.spawn }, "已标记出生位置");
     } else open(point);
   }
+  const namesToggle = $("atlas-names");
+  let showAllNames = false;
+  namesToggle.onclick = () => {
+    showAllNames = !showAllNames;
+    namesToggle.setAttribute("aria-pressed", String(showAllNames));
+    namesToggle.textContent = showAllNames ? "精简名称" : "全部名称";
+    draw();
+  };
   let drawFrame = 0;
   function scheduleDraw() {
     if (!drawFrame)
@@ -221,6 +229,11 @@ export async function createAtlas({ data, zh, getState, change }) {
     viewport.dataset.zoom = String(zoom);
     $("atlas-scale").textContent =
       level === 2 ? "近看" : level === 1 ? "区域" : "全图";
+    const compactOverview = width <= 650 && size < 800 && layerMode === "all";
+    const nameLimit = width < 360 ? 3 : 5;
+    namesToggle.hidden = !compactOverview ||
+      buttons.filter(item => item.headline).length <= nameLimit;
+    $("atlas-scale").hidden = !namesToggle.hidden;
     const bounds = viewport.getBoundingClientRect();
     const obstacles = [
       document.querySelector(".atlas-controls"),
@@ -229,6 +242,7 @@ export async function createAtlas({ data, zh, getState, change }) {
       $("atlas-back"),
       $("atlas-undo"),
       $("atlas-scale"),
+      namesToggle,
     ]
       .filter((n) => n && !n.hidden && !n.disabled)
       .map((n) => {
@@ -251,6 +265,7 @@ export async function createAtlas({ data, zh, getState, change }) {
       level,
       diameter,
       obstacles,
+      showAllNames,
     ]);
     if (layoutKey !== key) {
       layoutKey = key;
@@ -326,7 +341,15 @@ export async function createAtlas({ data, zh, getState, change }) {
       const observations = getState().observations;
       const ranks = new Map(observations.map((o, index) => [o.key, index]));
       const priority = (id) => entries.get(id).point.category === "Field Boss" ? 1 : 0;
+      const compactNames = compactOverview && !showAllNames;
+      const latest = observations.at(-1)?.key;
+      const mobilePriority = id => {
+        if (id === latest) return 3;
+        if (id === "Field Boss - Castle Rooftop") return 2;
+        return priority(id);
+      };
       const ordered = [...placements].sort((a, b) =>
+        (compactNames && mobilePriority(b.id) - mobilePriority(a.id)) ||
         priority(b.id) - priority(a.id) || (ranks.get(b.id) ?? -1) - (ranks.get(a.id) ?? -1),
       );
       const labelLayer = $("atlas-labels");
@@ -337,6 +360,7 @@ export async function createAtlas({ data, zh, getState, change }) {
         const node = el("div", headline, "atlas-map-label");
         node.dataset.for = id;
         labelNodes.set(id, node);
+        if (compactNames && labelNodes.size >= nameLimit) break;
       }
       labelLayer.replaceChildren(...labelNodes.values());
       const sizes = new Map();

@@ -1,6 +1,6 @@
 const compareChinese = new Intl.Collator("zh-CN").compare;
 import { decodeMapRuntime } from "./map-runtime.js?v=encounters-1";
-import { createAtlas } from "./map-atlas.js?v=encounters-2";
+import { createAtlas } from "./map-atlas.js?v=mobile-names-1";
 import { recommendObservation } from "./map-filter.js";
 import {
   queryMaps,
