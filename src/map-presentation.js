@@ -1,8 +1,19 @@
 import { pointConsensus } from "./map-spatial.js?v=perf-1";
 import { towerFloors } from "./map-tower.js?v=towers-1";
 
+// These identifiable base variants have a fixed encounter in the catalogue.
+const fixedBaseEnemies = new Set([
+  "Camp - Frenzied Flame Troll",
+  "Ruins - Wormface",
+  "Ruins - Beastmen of Farum Azula",
+]);
+
+export function isBaseEnemy(point) {
+  return ["Major Base", "Minor Base", "Castle"].includes(point.category);
+}
+
 // Only resolved enemies earn map labels. Building types are not enemy identities.
-export function pointTitle(point, records, state, zh) {
+export function pointTitle(point, records, state, zh, mapLabel = false) {
   if (point.spawn) return "";
   if (point.tower)
     return towerFloors(records, point.key)
@@ -15,6 +26,7 @@ export function pointTitle(point, records, state, zh) {
   )?.value;
   const value = known || marked;
   if (!value || value === "empty") return "";
+  if (mapLabel && isBaseEnemy(point) && fixedBaseEnemies.has(value)) return "";
   if (value.startsWith("Map Event - ")) return "";
   const parts = value.split(" - ");
   if (point.category === "Major Base" && parts.length < 2) return "";

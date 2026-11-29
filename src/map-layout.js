@@ -79,7 +79,7 @@ export function layoutLabels(markers, width, height, sizes, obstacles = []) {
       box.x + w <= width - 4 && box.y + h <= height - 4 &&
       !occupied.some((other) => overlaps(box, other));
     let box = anchors.map((p) => ({ ...p, width: w, height: h })).find(fits);
-    if (!box) {
+    if (!box && !size.adjacentOnly) {
       // A nearest free rectangle either aligns with the pin or touches an obstacle or viewport edge.
       const nearestEdges = (axis, extent, target, limit) => {
         const edges = new Set([4, limit - extent - 4, target]);

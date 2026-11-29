@@ -84,3 +84,11 @@ test("confirmed black knife and church golem keep only the enemy name", () => {
     "",
   );
 });
+
+test("fixed camp and ruin enemies stay in details and have no map label", () => {
+  for (const value of ["Camp - Frenzied Flame Troll", "Ruins - Wormface", "Ruins - Beastmen of Farum Azula"]) {
+    assert.equal(pointTitle(p, records(value), state, zh, true), "");
+    assert.equal(pointTitle(p, records(value), state, zh), value.split(" - ")[1]);
+  }
+  assert.equal(pointTitle(p, records("Camp - Elder Lion"), state, zh, true), "Elder Lion");
+});

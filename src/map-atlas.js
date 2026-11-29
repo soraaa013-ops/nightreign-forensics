@@ -12,7 +12,7 @@ import {
   iconPath,
   iconLabel,
 } from "./map-icons.js?v=merchant-1";
-import { pointTitle } from "./map-presentation.js?v=perf-1";
+import { isBaseEnemy, pointTitle } from "./map-presentation.js?v=boss-priority-1";
 import { towerFloors } from "./map-tower.js?v=towers-1";
 import { queryMaps } from "./map-query.js?v=perf-1";
 import {
@@ -25,7 +25,7 @@ import {
   layoutMarkers,
   layoutLabels,
   focusZoom,
-} from "./map-layout.js?v=labels-3";
+} from "./map-layout.js?v=boss-priority-1";
 import { readDraft, writeDraft } from "./draft.js";
 import { loadJson } from "./locale.js";
 
@@ -106,7 +106,7 @@ export async function createAtlas({ data, zh, getState, change }) {
     b.onclick = fn;
     return b;
   };
-  const label = (point) => pointTitle(point, records, getState(), zh);
+  const label = (point, mapLabel = false) => pointTitle(point, records, getState(), zh, mapLabel);
   const locationDetails = (point) => {
     const details = el("details", null, "point-reference");
     details.append(
@@ -234,10 +234,8 @@ export async function createAtlas({ data, zh, getState, change }) {
     const labelSize = Math.min(14, 11.5 + 1.5 * Math.log2(zoom));
     viewport.style.setProperty("--atlas-name-size", phone ? `${labelSize}px` : "12px");
     const compactOverview = phone && size < 800 && layerMode === "all";
-    // Reserve more label space as the map's projected area grows.
-    const nameLimit = Math.max(3, Math.round(size * size / 18000));
     namesToggle.hidden = !compactOverview ||
-      buttons.filter(item => item.headline).length <= nameLimit;
+      !buttons.some(item => item.headline && isBaseEnemy(item.point));
     $("atlas-scale").hidden = !namesToggle.hidden;
     const bounds = viewport.getBoundingClientRect();
     const obstacles = [
@@ -345,17 +343,15 @@ export async function createAtlas({ data, zh, getState, change }) {
       const entries = new Map(buttons.map((item) => [item.point.id, item]));
       const observations = getState().observations;
       const ranks = new Map(observations.map((o, index) => [o.key, index]));
-      const priority = (id) => entries.get(id).point.category === "Field Boss" ? 1 : 0;
-      const compactNames = compactOverview && !showAllNames;
-      const latest = observations.at(-1)?.key;
-      const mobilePriority = id => {
-        if (id === latest) return 3;
-        if (id === "Field Boss - Castle Rooftop") return 2;
-        return priority(id);
+      const priority = (id) => {
+        const point = entries.get(id).point;
+        if (id === "Field Boss - Castle Rooftop") return 3;
+        if (["Field Boss", "Rotted Woods"].includes(point.category)) return 2;
+        return isBaseEnemy(point) ? 0 : 1;
       };
       const ordered = [...placements].sort((a, b) =>
-        (compactNames && mobilePriority(b.id) - mobilePriority(a.id)) ||
-        priority(b.id) - priority(a.id) || (ranks.get(b.id) ?? -1) - (ranks.get(a.id) ?? -1),
+        priority(b.id) - priority(a.id) ||
+        (ranks.get(b.id) ?? -1) - (ranks.get(a.id) ?? -1),
       );
       const labelLayer = $("atlas-labels");
       const labelNodes = new Map();
@@ -365,13 +361,16 @@ export async function createAtlas({ data, zh, getState, change }) {
         const node = el("div", headline, "atlas-map-label");
         node.dataset.for = id;
         labelNodes.set(id, node);
-        if (compactNames && labelNodes.size >= nameLimit) break;
       }
       labelLayer.replaceChildren(...labelNodes.values());
       const sizes = new Map();
       for (const [id, node] of labelNodes) {
         const rect = node.getBoundingClientRect();
-        sizes.set(id, { width: rect.width, height: rect.height });
+        sizes.set(id, {
+          width: rect.width,
+          height: rect.height,
+          adjacentOnly: isBaseEnemy(entries.get(id).point) && !(compactOverview && showAllNames),
+        });
       }
       const labels = layoutLabels(ordered, width, height, sizes, mapObstacles);
       for (const box of labels.filter(box => box.displaced)) {
@@ -476,7 +475,7 @@ export async function createAtlas({ data, zh, getState, change }) {
         );
       if (
         marked &&
-        label(marked) &&
+        !isBaseEnemy(marked) && label(marked) &&
         ![...$("atlas-labels").children].some(
           (n) => n.dataset.for === marked.id,
         )
@@ -1036,8 +1035,8 @@ export async function createAtlas({ data, zh, getState, change }) {
           b.append(img);
         }
       }
-      const headline = label(point);
-      b.setAttribute("aria-label", headline || iconLabel(icon));
+      const headline = label(point, true);
+      b.setAttribute("aria-label", headline || label(point) || iconLabel(icon));
       b.setAttribute("aria-description", zh(point.location || point.spawn));
       b.classList.toggle("observed", observed(point));
       b.classList.toggle(

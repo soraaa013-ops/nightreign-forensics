@@ -18,23 +18,21 @@ with sync_playwright() as p:
  key='Field Boss - East of Murkwater Terminus';label=page.locator('.atlas-map-label[data-for="'+key+'"]')
  expect(label).to_have_count(0);mark(page,key,'Black Knife Assassin');expect(label).to_have_text('黑刀刺客');expect(page.locator('[data-point="'+key+'"]')).to_have_attribute('data-icon','boss');disjoint(page)
  page.locator('#atlas-undo').click();expect(label).to_have_count(0);page.locator('#atlas-fit').click()
- key='Major Base - Waypoint Ruins';label=page.locator('.atlas-map-label[data-for="'+key+'"]');mark(page,key,'Great Church - Guardian Golem');expect(label).to_have_text('魔像守卫');expect(page.locator('[data-point="'+key+'"]')).to_have_attribute('data-icon','temple');disjoint(page);page.screenshot(path='/tmp/confirmed-golem-mobile.png')
+ key='Major Base - Waypoint Ruins';label=page.locator('.atlas-map-label[data-for="'+key+'"]');mark(page,key,'Great Church - Guardian Golem');page.get_by_role('button',name='全部名称',exact=True).click();expect(label).to_have_text('魔像守卫');expect(page.locator('[data-point="'+key+'"]')).to_have_attribute('data-icon','temple');disjoint(page);page.screenshot(path='/tmp/confirmed-golem-mobile.png')
  page.locator('#atlas-undo').click();page.locator('[data-point="'+key+'"]').focus();page.keyboard.press('Enter');page.locator('.atlas-type-options [data-value="Great Church"]').click();expect(label).to_have_count(0);expect(page.locator('[data-point="'+key+'"]')).to_have_attribute('data-icon','temple')
  # A uniquely inferred layout has enemy names too; ensure dense labels never overlap pins.
  sample=json.loads((ROOT/'data/map-data.json').read_text())['records'][0];q={k:sample[k] for k in ['nightlord','mapType','spawn']};q['observations']=[{k:s[k] for k in ['key','category','value']} for s in sample['slots'] if s['value']]
  for width,height in [(320,568),(390,844),(1280,720),(1440,900)]:
   page.set_viewport_size({'width':width,'height':height});page.goto(BASE+'/map.html?'+urlencode({'q':json.dumps(q)}));expect(page.locator('.atlas-map-label').first).to_be_visible()
-  if width <= 650:
-   limit = round(width * width / 18000)
-   assert page.locator('.atlas-map-label').count() <= limit
-   expect(page.locator('.atlas-map-label[data-for="Field Boss - Castle Rooftop"]')).to_be_visible()
-   page.get_by_role('button',name='全部名称',exact=True).click()
   for slot in sample['slots']:
    if slot['category']=='Field Boss' and slot['value']:
     expect(page.locator('.atlas-map-label[data-for="'+slot['key']+'"]')).to_be_visible()
   if width <= 650:
+   default_names = page.locator('.atlas-map-label').all_text_contents()
+   page.get_by_role('button',name='全部名称',exact=True).click()
+   disjoint(page)
    page.get_by_role('button',name='精简名称',exact=True).click()
-   assert page.locator('.atlas-map-label').count() <= limit
+   assert page.locator('.atlas-map-label').all_text_contents() == default_names
   font_size = lambda: page.locator('.atlas-map-label').first.evaluate('(e)=>parseFloat(getComputedStyle(e).fontSize)')
   sizes = [font_size()]
   for _ in range(4):
