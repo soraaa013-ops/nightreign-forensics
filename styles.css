@@ -2350,3 +2350,17 @@ footer {
   color: #edf0e8;
   font-size: 13px;
 }
+
+#atlas-special {
+  padding: 4px 8px;
+  min-height: 28px;
+  border: 1px solid #89969a;
+  border-radius: 5px;
+  background: #23373d;
+  color: #fff4ce;
+  font: inherit;
+}
+#atlas-special[aria-pressed="true"] { background: #59432a; }
+.encounter-pin [data-symbol="wood"] { background: #6c1847; color: #fff5fc; }
+.encounter-pin [data-symbol="plague"] { background: #302654; color: #ffea9f; }
+#atlas-wood-key b { color: #ffb2dd; }

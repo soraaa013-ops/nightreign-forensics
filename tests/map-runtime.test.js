@@ -28,6 +28,14 @@ test("both daily final centers use the matching base or expansion layout ID", ()
   assert.deepEqual(decoded.circleCenters[1], [[0.214844, 0.402995], [0.803385, 0.238281]]);
   assert.deepEqual(decoded.circleCenters[1005], [[0.61959, 0.560521], [0.583333, 0.32487]]);
 });
+test("each Rotted Woods layout has one blessing from its parameter pattern", () => {
+  const woods = original.filter(record => record.mapType === "Rotted Woods");
+  assert.deepEqual(Object.keys(decoded.woodPower).map(Number), woods.map(record => record.id));
+  assert.deepEqual(decoded.woodPower[31], [0.647565, 0.785658]);
+  assert.deepEqual(decoded.woodPower[32], [0.813294, 0.605651]);
+  assert.deepEqual(decoded.woodPower[33], [0.567643, 0.666758]);
+  assert.deepEqual(decoded.woodPower[1171], decoded.woodPower[31]);
+});
 test("invasion sites follow the catalogued event and preserve unknown locations", () => {
   for (const [id, indices] of Object.entries(decoded.eventSites)) {
     assert.ok(original.some(record => record.id === Number(id) && record.specialEvent));

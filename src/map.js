@@ -1,6 +1,6 @@
 const compareChinese = new Intl.Collator("zh-CN").compare;
-import { decodeMapRuntime } from "./map-runtime.js?v=encounters-1";
-import { createAtlas } from "./map-atlas.js?v=mobile-names-1";
+import { decodeMapRuntime } from "./map-runtime.js?v=special-sites-1";
+import { createAtlas } from "./map-atlas.js?v=special-sites-1";
 import { recommendObservation } from "./map-filter.js";
 import {
   queryMaps,
@@ -489,7 +489,7 @@ async function init() {
   retry.hidden = true;
   try {
     [mapData, dictionary] = await Promise.all([
-      loadJson("data/map-runtime.json?v=encounters-1").then(decodeMapRuntime),
+      loadJson("data/map-runtime.json?v=special-sites-1").then(decodeMapRuntime),
       loadJson("data/zh-CN.json?v=merchant-1"),
     ]);
     $("#base-filters").open = false;

@@ -11,7 +11,7 @@
     <link rel="modulepreload" href="src/map-tiles.js?v=perf-1" />
     <script type="module" src="src/map-preload.js?v=perf-1"></script>
     <title>地图档案科｜遗物警察局</title>
-    <link rel="stylesheet" href="styles.css?v=mobile-names-1" />
+    <link rel="stylesheet" href="styles.css?v=special-sites-1" />
     <link rel="stylesheet" href="merchant.css?v=quality-2" />
   </head>
   <body class="map-page">
@@ -58,6 +58,8 @@
           <div id="atlas-bosses"></div>
           <div class="invasion-row">
             <span id="atlas-event"></span>
+            <button id="atlas-special" type="button" aria-controls="atlas-circles" aria-pressed="false" hidden>显示特殊位置</button>
+            <span id="atlas-wood-key" hidden><b aria-hidden="true">✿</b> 森林增益</span>
             <span class="circle-key">①② 最终圈心</span>
           </div>
         </section>
@@ -315,6 +317,6 @@
       <div id="merchant-panel-body"><p role="status">正在载入商品</p></div>
     </dialog>
     <script type="module" src="src/map-merchant.js?v=quality-2"></script>
-    <script type="module" src="src/map.js?v=mobile-names-1"></script>
+    <script type="module" src="src/map.js?v=special-sites-1"></script>
   </body>
 </html>

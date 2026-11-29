@@ -13,6 +13,7 @@ export function decodeMapRuntime(bundle) {
   });
   return {
     metadata: bundle.metadata,
+    woodPower: bundle.woodPower,
     circleCenters: bundle.circleCenters,
     eventPoints: bundle.eventPoints,
     eventSites: bundle.eventSites,

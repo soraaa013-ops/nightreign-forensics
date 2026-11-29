@@ -888,6 +888,16 @@ export async function createAtlas({ data, zh, getState, change }) {
       .replace("卡莉果冰风暴", "冰龙·卡莉果冰风暴")
       .replace("格诺斯塔瘟疫", "慧心虫·格诺斯塔瘟疫");
   }
+  const specialToggle = $("atlas-special");
+  let shownSpecialId = null;
+  specialToggle.onclick = () => {
+    const record = records[0];
+    shownSpecialId = shownSpecialId === record.id ? null : record.id;
+    updateEncounters();
+    updateCircles();
+    revision++;
+    draw();
+  };
   function updateEncounters() {
     const record = records.length === 1 ? records[0] : null;
     document.querySelector(".encounters").hidden = !record;
@@ -904,17 +914,36 @@ export async function createAtlas({ data, zh, getState, change }) {
       }
     }
     $("atlas-bosses").replaceChildren(...rows);
-    $("atlas-event").textContent = record ? eventName(record) : "";
+    const event = record ? eventName(record) : "";
+    const plague = event.includes("格诺斯塔瘟疫");
+    const sites = plague && data.eventSites[record.id];
+    if (shownSpecialId !== record?.id || !sites?.length) shownSpecialId = null;
+    const showing = shownSpecialId !== null;
+    specialToggle.hidden = !plague;
+    specialToggle.disabled = !sites?.length;
+    specialToggle.setAttribute("aria-pressed", String(showing));
+    specialToggle.textContent = showing ? "隐藏特殊位置" : "显示特殊位置";
+    $("atlas-wood-key").hidden = !record || !data.woodPower[record.id];
+    $("atlas-event").textContent = event + (showing ? ` · ✦ ${sites.length} 处可能位置` :
+      plague && !sites?.length ? " · 位置未收录" : "");
   }
   function updateCircles() {
     const day = circleDay();
     const pins = new Map();
+    function add(point, symbol) {
+      const key = point.join(",");
+      if (!pins.has(key)) pins.set(key, { point, symbols: new Set() });
+      pins.get(key).symbols.add(symbol);
+    }
     if (records.length === 1) {
-      data.circleCenters[records[0].id].forEach((point, index) => {
+      const id = records[0].id;
+      if (data.woodPower[id]) add(data.woodPower[id], "wood");
+      if (shownSpecialId === id) {
+        for (const index of data.eventSites[id]) add(data.eventPoints[index], "plague");
+      }
+      data.circleCenters[id].forEach((point, index) => {
         if (day && day !== index + 1) return;
-        const key = point.join(",");
-        if (!pins.has(key)) pins.set(key, { point, symbols: new Set() });
-        pins.get(key).symbols.add(index + 1);
+        add(point, index + 1);
       });
     }
     overlayPins = [...pins.values()];
@@ -923,7 +952,7 @@ export async function createAtlas({ data, zh, getState, change }) {
       pin.style.left = `${x * 100}%`;
       pin.style.top = `${y * 100}%`;
       for (const symbol of symbols) {
-        const badge = el("span", String(symbol));
+        const badge = el("span", { wood: "✿", plague: "✦" }[symbol] || String(symbol));
         badge.dataset.symbol = symbol;
         pin.append(badge);
       }

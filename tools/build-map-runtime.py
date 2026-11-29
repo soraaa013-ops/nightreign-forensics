@@ -36,6 +36,13 @@ for row in source_rows('autogen_pattern_list'):
     patterns[row['id']] = (record_id, row['map'], row['isdlc'])
     centers[record_id] = [coordinate(row, f'playArea{day}_') for day in (1, 2)]
 
+wood_power = {}
+for row in source_rows('autogen_rotted_power'):
+    record_id, terrain, _ = patterns[row['patternId']]
+    assert terrain == '3' and record_id not in wood_power
+    wood_power[record_id] = coordinate(row)
+assert wood_power.keys() == {r['id'] for r in records if r['mapType'] == 'Rotted Woods'}
+
 # The original catalogue and DLC use different names for the same events.
 # Match both the displayed event and that layout's attachment type.
 catalog_events = {r['id']: r['specialEvent'] or '' for r in records}
@@ -54,6 +61,6 @@ for variation in source_rows('autogen_variation_list'):
     index = intern(coordinate(spot), event_points, point_ids)
     event_sites.setdefault(record_id, set()).add(index)
 assert centers.keys() == {r['id'] for r in records}
-payload={'schema':1,'circleCenters':centers,'eventPoints':event_points,'eventSites':{k:sorted(v) for k,v in event_sites.items()},'metadata':base['metadata'],'slots':slots,'keys':keys,'icons':types,'records':records}
+payload={'schema':1,'circleCenters':centers,'woodPower':wood_power,'eventPoints':event_points,'eventSites':{k:sorted(v) for k,v in event_sites.items()},'metadata':base['metadata'],'slots':slots,'keys':keys,'icons':types,'records':records}
 path=ROOT/'data/map-runtime.json';path.write_text(json.dumps(payload,ensure_ascii=False,separators=(',',':'))+'\n')
 print(f'{len(records)} layouts, {len(slots)} unique slots, {path.stat().st_size} bytes')

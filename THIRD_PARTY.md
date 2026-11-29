@@ -72,6 +72,8 @@ Floor order and example encounters were cross-checked with the
 observation value still represents the third-floor boss, preserving saved links.
 Each floor's displayed certainty is evaluated separately across the current candidates.
 
+腐败森林增益使用同一固定版本的 [autogen_rotted_power.csv](https://github.com/xqfinxd/NightreignApp/blob/80ea5b3d7492acb15512cac05d6c91dba9f6c82a/nightreign/assets/datas/autogen_rotted_power.csv)。每份腐败森林档案对应一处坐标，本体参数编号加一后与档案编号对应，扩展档案沿用参数编号。
+
 ### Game map pictograms
 
 `assets/map-icons/` contains unmodified game pictograms from the pinned
