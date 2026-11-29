@@ -74,7 +74,7 @@ def point(s,cat,terrain):
   newpoints[key]=dict(id=key,key=key,category=cat,location=label,x=x,y=y,terrains=[terrain],level=level)
  return newpoints[key]
 for r in patterns[320:]:
- terrain=terrains[int(r['map'])];slots={}
+ terrain=terrains[int(r['map'])];slots={};binding_bases={}
  for v in by_pattern[int(r['id'])]:
   code=str(int(v['variationId'])*10+int(v['variationType']));m=manual.get(code);s=spots.get((r['map'],r['isdlc'],v['attachId']))
   if not m or not s or not category(m) or m['visible']=='0':
@@ -95,11 +95,14 @@ for r in patterns[320:]:
    # Co-located bosses remain distinct facts rather than overwriting each other.
    p=point({**s,'posX':str(float(s['posX'])+.01)},category(m),terrain)
   slots[p['key']]=dict(key=p['key'],category=p['category'],location=p['location'],value=value)
+  if p['category']=='Major Base':binding_bases[v['variationId']]=p['key']
  if terrain=='Great Hollow':
   active={v['variationId'] for v in by_pattern[int(r['id'])]}
   for index,b in enumerate(read('manual_great_hollow_binding_spots')):
    if b['binding'] not in active:continue
    p=point({**b,'attachId':f'关联{index+1}'},'Field Boss',terrain)
+   base_key=binding_bases[b['binding']]
+   assert p.setdefault('baseKey',base_key)==base_key
    slots[p['key']]=dict(key=p['key'],category=p['category'],location=p['location'],value=term(b['label']))
  def circle_region(day):
   prefix = f'playArea{day}_'

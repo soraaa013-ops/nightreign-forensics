@@ -67,12 +67,16 @@ export const affinityNames = {
   frostbite: "冻伤", poison: "毒", bleed: "出血", rot: "猩红腐败", sleep: "睡眠", death: "咒死",
 };
 
+export function baseAffinity(value) {
+  return BASE_AFFINITIES[value] || "";
+}
+
 export function pointAffinity(point, records) {
   if (point.category !== "Major Base") return "";
   let common = "";
   for (const record of records) {
     const slot = record.slots.find(s => s.key === point.key);
-    const affinity = BASE_AFFINITIES[slot?.value];
+    const affinity = baseAffinity(slot?.value);
     if (!affinity || (common && common !== affinity)) return "";
     common = affinity;
   }

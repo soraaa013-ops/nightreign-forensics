@@ -13,8 +13,8 @@ import {
   typeIcon,
   iconPath,
   iconLabel,
-} from "./map-icons.js?v=affinity-1";
-import { isBaseEnemy, pointTitle } from "./map-presentation.js?v=boss-priority-1";
+} from "./map-icons.js?v=implied-1";
+import { indexBaseEncounters, isBaseEnemy, pointTitle } from "./map-presentation.js?v=implied-1";
 import { towerFloors } from "./map-tower.js?v=towers-1";
 import { queryMaps } from "./map-query.js?v=perf-1";
 import {
@@ -39,10 +39,11 @@ export async function createAtlas({ data, zh, getState, change }) {
     editor = $("atlas-editor");
   const [geometry, extension] = await Promise.all([
     loadJson("data/map-geometry.json"),
-    loadJson("data/map-dlc-geometry.json?v=towers-1"),
+    loadJson("data/map-dlc-geometry.json?v=implied-1"),
   ]);
   tiles.dataset.managed = "true";
   geometry.points.push(...extension.points);
+  const impliedByBase = indexBaseEncounters(data.records, data.iconRecords, geometry.points);
   Object.assign(geometry.layouts, extension.layouts);
   let underground = false;
   const depthButton = $("atlas-depth");
@@ -108,7 +109,7 @@ export async function createAtlas({ data, zh, getState, change }) {
     b.onclick = fn;
     return b;
   };
-  const label = (point, mapLabel = false) => pointTitle(point, records, getState(), zh, mapLabel);
+  const label = point => pointTitle(point, records, getState(), zh);
   const locationDetails = (point) => {
     const details = el("details", null, "point-reference");
     details.append(
@@ -477,7 +478,7 @@ export async function createAtlas({ data, zh, getState, change }) {
         );
       if (
         marked &&
-        !isBaseEnemy(marked) && label(marked) &&
+        !isBaseEnemy(marked) && buttons.some(item => item.point.id === marked.id && item.headline) &&
         ![...$("atlas-labels").children].some(
           (n) => n.dataset.for === marked.id,
         )
@@ -1048,8 +1049,8 @@ export async function createAtlas({ data, zh, getState, change }) {
           }
         }
       }
-      const headline = label(point, true);
-      b.setAttribute("aria-label", headline || label(point) || iconLabel(icon));
+      const headline = label(point);
+      b.setAttribute("aria-label", headline || iconLabel(icon));
       const location = zh(point.location || point.spawn);
       b.setAttribute("aria-description", affinity ? `${affinityNames[affinity]}属性 · ${location}` : location);
       b.classList.toggle("observed", observed(point));
@@ -1057,8 +1058,18 @@ export async function createAtlas({ data, zh, getState, change }) {
         "inferred",
         !observed(point) && !!pointConsensus(records, point),
       );
-      return { point, b, headline };
+      return { point, b, headline, icon, affinity };
     });
+    const sites = new Map(buttons.map(item => [item.point.key, item]));
+    for (const item of buttons) {
+      const { point } = item;
+      if (!item.headline || (!point.baseKey && !isBaseEnemy(point))) continue;
+      const base = point.baseKey ? sites.get(point.baseKey) : item;
+      if (base && impliedByBase(inferredTerrains, base.icon, base.affinity,
+          point.baseKey ? point.key : "", pointConsensus(records, point))) {
+        item.headline = "";
+      }
+    }
     revision++;
     updateLayers();
     $("atlas-undo").disabled = document.getElementById("undo-map").disabled;

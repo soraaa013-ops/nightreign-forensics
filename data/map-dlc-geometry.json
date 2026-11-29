@@ -393,7 +393,8 @@
       "terrains": [
         "Great Hollow"
       ],
-      "level": "地下"
+      "level": "地下",
+      "baseKey": "Great Hollow:Major Base:0.4536:0.7571:地下"
     },
     {
       "id": "Great Hollow:Field Boss:0.4318:0.6953:地下",
@@ -405,7 +406,8 @@
       "terrains": [
         "Great Hollow"
       ],
-      "level": "地下"
+      "level": "地下",
+      "baseKey": "Great Hollow:Major Base:0.4536:0.7571:地下"
     },
     {
       "id": "Great Hollow:Field Boss:0.7812:0.4004:地表",
@@ -417,7 +419,8 @@
       "terrains": [
         "Great Hollow"
       ],
-      "level": "地表"
+      "level": "地表",
+      "baseKey": "Great Hollow:Major Base:0.7743:0.4114:地表"
     },
     {
       "id": "Great Hollow:Field Boss:0.7243:0.4252:地表",
@@ -429,7 +432,8 @@
       "terrains": [
         "Great Hollow"
       ],
-      "level": "地表"
+      "level": "地表",
+      "baseKey": "Great Hollow:Major Base:0.7743:0.4114:地表"
     },
     {
       "id": "Great Hollow:Field Boss:0.2644:0.6017:地表",
@@ -441,7 +445,8 @@
       "terrains": [
         "Great Hollow"
       ],
-      "level": "地表"
+      "level": "地表",
+      "baseKey": "Great Hollow:Major Base:0.2567:0.5777:地表"
     },
     {
       "id": "Great Hollow:Field Boss:0.2534:0.5952:地表",
@@ -453,7 +458,8 @@
       "terrains": [
         "Great Hollow"
       ],
-      "level": "地表"
+      "level": "地表",
+      "baseKey": "Great Hollow:Major Base:0.2567:0.5777:地表"
     },
     {
       "id": "Great Hollow:Field Boss:0.7336:0.7351:地下",
@@ -465,7 +471,8 @@
       "terrains": [
         "Great Hollow"
       ],
-      "level": "地下"
+      "level": "地下",
+      "baseKey": "Great Hollow:Major Base:0.7016:0.6970:地下"
     },
     {
       "id": "Great Hollow:Field Boss:0.7802:0.7516:地下",
@@ -477,7 +484,8 @@
       "terrains": [
         "Great Hollow"
       ],
-      "level": "地下"
+      "level": "地下",
+      "baseKey": "Great Hollow:Major Base:0.7016:0.6970:地下"
     },
     {
       "id": "Great Hollow:Minor Base:0.5662:0.7029:地下",
@@ -501,7 +509,8 @@
       "terrains": [
         "Great Hollow"
       ],
-      "level": "地下"
+      "level": "地下",
+      "baseKey": "Great Hollow:Major Base:0.4536:0.7571:地下"
     },
     {
       "id": "Great Hollow:Minor Base:0.6253:0.7231:地下",

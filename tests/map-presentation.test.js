@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pointIcon } from "../src/map-icons.js";
-import { pointTitle } from "../src/map-presentation.js";
+import { pointAffinity, pointIcon, typeIcon } from "../src/map-icons.js";
+import { readFileSync } from "node:fs";
+import { indexBaseEncounters, pointTitle } from "../src/map-presentation.js";
 const p = { key: "site", category: "Major Base", location: "圣人桥西侧" };
 const state = { observations: [] },
   zh = (v) => v;
@@ -85,10 +86,31 @@ test("confirmed black knife and church golem keep only the enemy name", () => {
   );
 });
 
-test("fixed camp and ruin enemies stay in details and have no map label", () => {
-  for (const value of ["Camp - Frenzied Flame Troll", "Ruins - Wormface", "Ruins - Beastmen of Farum Azula"]) {
-    assert.equal(pointTitle(p, records(value), state, zh, true), "");
-    assert.equal(pointTitle(p, records(value), state, zh), value.split(" - ")[1]);
+test("a building and its badge suppress only catalogue-wide implied encounters", () => {
+  const read = name => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
+  const layouts = [...read("map-data").records, ...read("map-dlc").records];
+  const points = read("map-dlc-geometry").points;
+  const implied = indexBaseEncounters(layouts, read("map-icons").records, points);
+  for (const [icon, affinity, value] of [
+    ["temple", "fire", "Great Church - Fire Monk"],
+    ["ruins", "holy", "Ruins - Albinaurics"],
+    ["ruins", "magic", "Ruins - Battlemages"],
+    ["encampment", "madness", "Camp - Frenzied Flame Troll"],
+    ["fort", "magic", "Fort - Crystalians"],
+    ["ruins", "", "Ruins - Erdtree Burial Watchdogs"],
+  ]) assert.ok(implied(["Default"], icon, affinity, "", value), value);
+  assert.equal(implied(["Default"], "ruins", "poison", "", "Ruins - Perfumer"), false);
+  assert.equal(implied(["Default"], "encampment", "fire", "", "Camp - Flame Chariots"), false);
+  const hollow = layouts.filter(r => r.mapType === "Great Hollow");
+  for (const point of points.filter(p => p.baseKey)) {
+    for (const record of hollow) {
+      const value = record.slots.find(s => s.key === point.key)?.value;
+      if (!value) continue;
+      const base = record.slots.find(s => s.key === point.baseKey);
+      const affinity = pointAffinity({key: base.key, category: base.category}, [record]);
+      const icon = typeIcon(base.value);
+      assert.ok(implied(["Great Hollow"], icon, affinity, point.key, value), value);
+    }
   }
-  assert.equal(pointTitle(p, records("Camp - Elder Lion"), state, zh, true), "Elder Lion");
+  assert.equal(implied(["Great Hollow"], "ruins", "bleed", "", "血鸦群"), false);
 });
