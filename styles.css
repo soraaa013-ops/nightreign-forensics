@@ -1,12 +1,12 @@
 :root {
   color-scheme: dark;
-  --bg: #0d1723;
-  --panel: #142231;
-  --panel-2: #1b2e40;
-  --ink: #edf0ef;
-  --muted: #b0bdc9;
-  --line: #35485b;
-  --accent: #d9bb7a;
+  --bg: #211f1c;
+  --panel: #2b2824;
+  --panel-2: #37322d;
+  --ink: #faf9f5;
+  --muted: #c4bcb0;
+  --line: #504a41;
+  --accent: #e9ac8e;
   --blue: #9fccec;
   --red: #ffa39a;
   --serif: "Noto Serif SC", "Songti SC", SimSun, serif;
@@ -964,7 +964,7 @@ footer {
 /* The map is the canvas; controls and paper-like dossiers appear only when needed. */
 .map-page {
   --ink: #24363a;
-  --paper: #f1efe8;
+  --paper: #faf9f5;
   --muted: #58696b;
   background: #192226;
 }
@@ -1228,7 +1228,7 @@ footer {
   display: grid;
   padding: 5px;
   margin-top: 6px;
-  background: #f1efe8;
+  background: #faf9f5;
   border-radius: 9px;
   min-width: 130px;
   box-shadow: 0 10px 30px #0005;
@@ -1244,7 +1244,7 @@ footer {
   font-size: 14px;
 }
 .atlas-layer[aria-pressed="true"] {
-  background: #dce5df;
+  background: #e8e6dc;
   color: #244e4e;
   font-weight: 700;
 }
@@ -1313,7 +1313,7 @@ footer {
   gap: 8px;
   border-radius: 9px;
   padding: 8px 12px;
-  background: #f1efe8;
+  background: #faf9f5;
   color: #24363a;
   font-size: 12px;
   box-shadow: 0 4px 24px #0004;
@@ -1511,7 +1511,7 @@ footer {
 }
 .map-drawer button {
   color: #315c5e;
-  background: #e1e7df;
+  background: #ece7dc;
   border: 1px solid #c1cdc4;
   border-radius: 7px;
   min-height: 44px;
@@ -1577,7 +1577,7 @@ footer {
   font-size: 13px;
 }
 .map-drawer .filter-chip {
-  background: #dce6de;
+  background: #e8e6dc;
   border: 0;
   color: #315951;
   font-size: 12px;
@@ -1771,7 +1771,7 @@ footer {
   bottom: 14px;
   right: 12px;
   z-index: 6;
-  background: #f1efe8;
+  background: #faf9f5;
   color: #24363a;
   border: 1px solid #8b9999;
   border-radius: 8px;
@@ -1997,7 +1997,7 @@ footer {
   font-size: 13px;
 }
 #map-settings .settings-tabs [aria-pressed="true"] {
-  background: #dce6de;
+  background: #e8e6dc;
   color: #244e4e;
   font-weight: 700;
 }

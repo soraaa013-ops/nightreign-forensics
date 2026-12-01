@@ -205,9 +205,10 @@ function renderResults() {
     $("#effect-results").append(
       node(
         "p",
-        "没有找到匹配词条。试试更短的关键词，或点击“清除筛选”查看全部。",
+        "没有找到匹配词条。",
         "empty-state",
       ),
+      button("清除筛选并重新搜索", resetEffectFilters),
     );
 }
 function waiting() {
@@ -316,14 +317,16 @@ for (const control of [query, category, character, $("#include-unsupported")])
     resultLimit = 40;
     renderResults();
   });
-$("#reset-effect-filters").addEventListener("click", () => {
+function resetEffectFilters() {
+  resultLimit = 40;
   query.value = "";
   category.value = "";
   character.value = "";
   $("#include-unsupported").checked = false;
   renderResults();
   query.focus();
-});
+}
+$("#reset-effect-filters").addEventListener("click", resetEffectFilters);
 $("#more-effects").addEventListener("click", () => {
   resultLimit += 40;
   renderResults();

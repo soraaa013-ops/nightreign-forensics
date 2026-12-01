@@ -13,6 +13,7 @@ function panelState(open) {
   trigger.setAttribute("aria-expanded", String(open));
 }
 async function populate() {
+  body.setAttribute("aria-busy", "true");
   try {
     const response = await fetch("merchant.html?v=quality-2");
     if (!response.ok) throw Error("template");
@@ -40,6 +41,8 @@ async function populate() {
       loaded = populate();
     };
     body.replaceChildren(message, retry);
+  } finally {
+    body.removeAttribute("aria-busy");
   }
 }
 function open(shop, source) {
