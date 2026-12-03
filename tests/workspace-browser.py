@@ -14,7 +14,7 @@ with sync_playwright() as playwright:
         page.goto(base + "/")
         expect(page.get_by_role("heading", name="地图查询", exact=True)).to_be_visible()
         expect(page.locator(".atlas-point").first).to_be_visible()
-        assert not page.evaluate("performance.getEntriesByType('resource').some(r => /game-data[.]json|merchants[.]json/.test(r.name))")
+        assert not page.evaluate("performance.getEntriesByType('resource').some(r => /game-data[.]json/.test(r.name))")
         page.evaluate("window.originalDocument = document")
         page.get_by_role("navigation").get_by_role("link", name="遗物检测").click()
         page.get_by_role("button", name="填入示例").click()

@@ -530,6 +530,12 @@ async function init() {
       $("#atlas-facets").append(select.closest("label"));
       select.disabled = false;
     }
+    // Start the next batch once filtering works, even if the atlas is still loading.
+    if (!$("#merchant-panel").open) {
+      import("./merchant-resources.js?v=shop-preload-1")
+        .then(({ preloadMerchant }) => preloadMerchant())
+        .catch(() => {}); // Opening the panel can retry after a network failure.
+    }
     const loadAtlas = async () => {
       try {
         atlas = await createAtlas({

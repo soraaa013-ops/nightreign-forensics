@@ -6,6 +6,7 @@ import {
   queryMerchants,
   validMerchantState,
 } from "./merchant-query.js?v=stock-2";
+import { merchantCatalog } from "./merchant-resources.js?v=shop-preload-1";
 const RARITY_LABELS = {
   common: "白色",
   uncommon: "蓝色",
@@ -302,9 +303,7 @@ function render() {
 async function load() {
   $("merchant-error").hidden = true;
   try {
-    const response = await fetch("data/merchants.json?v=merchant-1");
-    if (!response.ok) throw Error("load");
-    data = await response.json();
+    data = await merchantCatalog();
     let initial;
     let migratedEffects = false;
     try {

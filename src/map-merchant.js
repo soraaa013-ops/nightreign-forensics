@@ -1,4 +1,5 @@
 import { toolUrl, replaceToolUrl } from "./workspace-url.js?v=startup-2";
+import { merchantModule, merchantTemplate } from "./merchant-resources.js?v=shop-preload-1";
 const panel = document.getElementById("merchant-panel");
 const body = document.getElementById("merchant-panel-body");
 const trigger = document.getElementById("open-merchant");
@@ -16,10 +17,8 @@ function panelState(open) {
 async function populate() {
   body.setAttribute("aria-busy", "true");
   try {
-    const response = await fetch("merchant.html?v=startup-2");
-    if (!response.ok) throw Error("template");
     const documentFragment = new DOMParser().parseFromString(
-      await response.text(),
+      await merchantTemplate(),
       "text/html",
     );
     const main = documentFragment.querySelector(".merchant-main");
@@ -29,7 +28,7 @@ async function populate() {
     section.append(...main.childNodes);
     section.querySelector("h1")?.remove();
     body.replaceChildren(section);
-    api = await import("./merchant.js?v=startup-2");
+    api = await import(merchantModule);
     await api.ready;
     if (selectedShop) api.selectShop(selectedShop);
   } catch {

@@ -79,4 +79,4 @@ python3 tools/build-map-hd.py
 
 `data/sources/merchants/catalog.json` 保存公开商品事实快照，来源、版本与校验和见同目录 `provenance.json`。运行 `python3 tools/import-merchants.py` 重建中文浏览器数据（需要 OpenCC），再运行 `python3 tools/build-search-initials.py`。验证命令：`npm test`、`npm run test:merchant`、`npm run test:chinese`。
 
-地图与商人共用地图首页，电脑侧边显示商人面板，手机从底部展开。地图线索与商人线索分别保存，分享链接包含两者；开关面板保留地图缩放和当前输入。商品界面与数据首次打开时加载，后续开关复用。旧 `merchant.html` 分享链接自动迁移到同页面板。运行 `npm run test:map-merchant` 验证状态隔离、分享恢复、懒加载、失败重试和视野保留。
+地图与商人共用地图首页，电脑侧边显示商人面板，手机从底部展开。地图线索与商人线索分别保存，分享链接包含两者；开关面板保留地图缩放和当前输入。地图可以筛选后，会在后台低优先级预加载商品目录、面板模板和脚本。打开商店时复用进行中或已完成的请求。旧 `merchant.html` 分享链接自动迁移到同页面板。运行 `npm run test:map-merchant` 验证状态隔离、分享恢复、后台预加载、失败重试和视野保留。
