@@ -1,7 +1,7 @@
-import { toolUrl, replaceToolUrl } from "./workspace-url.js";
+import { toolUrl, replaceToolUrl } from "./workspace-url.js?v=startup-2";
 const compareChinese = new Intl.Collator("zh-CN").compare;
-import { decodeMapRuntime } from "./map-runtime.js?v=special-sites-1";
-import { createAtlas } from "./map-atlas.js?v=copy-1";
+import { decodeMapRuntime } from "./map-runtime.js?v=startup-2";
+import { createAtlas } from "./map-atlas.js?v=startup-2";
 import { recommendObservation } from "./map-filter.js";
 import {
   queryMaps,
@@ -28,14 +28,13 @@ const clueSearch = $("#clue-search"),
   clueLocation = $("#clue-location");
 let atlas;
 let mapData,
-  dictionary,
   recommendation,
   selected = [],
   candidates = [],
   clueLimit = 4,
   previousState = null;
 const undoStack = [];
-const zh = (value) => (value ? (dictionary.map[value] ?? value) : "未记录");
+const zh = (value) => (value ? (mapData.labels[value] ?? value) : "未记录");
 const state = () => ({
   nightlord: nightlord.value,
   mapType: mapType.value,
@@ -489,10 +488,7 @@ async function init() {
   form.setAttribute("aria-busy", "true");
   retry.hidden = true;
   try {
-    [mapData, dictionary] = await Promise.all([
-      loadJson("data/map-runtime.json?v=special-sites-1").then(decodeMapRuntime),
-      loadJson("data/zh-CN.json?v=merchant-1"),
-    ]);
+    mapData = decodeMapRuntime(await loadJson("data/map-runtime-v2.json"));
     $("#base-filters").open = false;
     $("#location-details").open = false;
     $("#map-version").textContent =
@@ -508,7 +504,6 @@ async function init() {
       new Option("全部类型", ""),
       ...categories.map((value) => new Option(zh(value), value)),
     );
-    refreshLocations();
     document
       .querySelectorAll(
         "#map-form select,#map-form button,#map-form input,#atlas-facets select,.settings-actions button",
@@ -525,8 +520,10 @@ async function init() {
         invalidLink = true;
       }
     } else saved = validateMapState(readDraft("nightreign-map"), mapData);
-    refreshFacets();
-    if (saved) restoreState(saved);
+    if (saved) {
+      refreshFacets();
+      restoreState(saved);
+    }
     update(false);
     for (const select of [nightlord, mapType, spawn]) {
       select.setAttribute("form", "map-form");

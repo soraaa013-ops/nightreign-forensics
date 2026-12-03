@@ -12,7 +12,11 @@ with sync_playwright() as playwright:
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(base + "/")
+        expect(page.get_by_role("heading", name="地图查询", exact=True)).to_be_visible()
+        expect(page.locator(".atlas-point").first).to_be_visible()
+        assert not page.evaluate("performance.getEntriesByType('resource').some(r => /game-data[.]json|merchants[.]json/.test(r.name))")
         page.evaluate("window.originalDocument = document")
+        page.get_by_role("navigation").get_by_role("link", name="遗物检测").click()
         page.get_by_role("button", name="填入示例").click()
         expect(page.locator("#report")).to_have_class("report valid")
         relic_url = page.url
@@ -43,16 +47,22 @@ with sync_playwright() as playwright:
         expect(page.locator("#effect-query")).to_have_value("回血")
         assert page.evaluate("window.originalDocument === document")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        # Existing report URLs used the site root; existing map URLs used map.html.
+        page.goto(relic_url.replace("relic.html?", "?") + "#selected-panel")
+        expect(page.locator("#report")).to_have_class("report valid")
+        assert page.url == relic_url + "#selected-panel" or page.url == relic_url
+        page.goto(base + "/map.html?" + map_url.split("?", 1)[1])
+        expect(page.locator("#candidate-count")).to_have_text("50")
         assert not errors, errors
         page.close()
     page = browser.new_page()
     delayed = []
-    page.route("**/map-runtime.json*", lambda route: delayed.append(route))
-    page.goto(base + "/")
+    page.route("**/map-runtime-v2.json*", lambda route: delayed.append(route))
+    page.goto(base + "/relic.html")
     page.get_by_role("button", name="填入示例").click()
     expect(page.locator("#report")).to_have_class("report valid")
     report_url = page.url
-    with page.expect_request("**/map-runtime.json*"):
+    with page.expect_request("**/map-runtime-v2.json*"):
         page.get_by_role("link", name="地图查询").click()
     expect(page.locator(".map-main")).to_be_visible()
     page.locator(".map-page [data-switch=relic]").last.click()

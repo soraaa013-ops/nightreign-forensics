@@ -3,8 +3,7 @@ const compareChinese = new Intl.Collator("zh-CN").compare;
 import {
   previewMap,
   prepareMap,
-  warmMapPreviews,
-} from "./map-tiles.js?v=perf-1";
+} from "./map-tiles.js?v=startup-2";
 import {
   affinityNames,
   pointAffinity,
@@ -882,7 +881,6 @@ export async function createAtlas({ data, zh, getState, change }) {
           status.hidden = false;
         });
     }
-    full.promise.then(warmMapPreviews).catch(() => {});
   }
   function circleDay() {
     return layerMode === "day1" ? 1 : layerMode === "day2" ? 2 : 0;

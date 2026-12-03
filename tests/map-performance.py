@@ -6,7 +6,7 @@ with sync_playwright() as p:
  b=p.chromium.launch();page=b.new_page(viewport={'width':390,'height':844});cdp=page.context.new_cdp_session(page);cdp.send('Emulation.setCPUThrottlingRate',{'rate':4});cdp.send('Network.enable');cdp.send('Network.setCacheDisabled',{'cacheDisabled':True})
  if slow:cdp.send('Network.emulateNetworkConditions',{'offline':False,'latency':100,'downloadThroughput':250000,'uploadThroughput':125000})
  page.add_init_script("window.tasks=[];new PerformanceObserver(l=>tasks.push(...l.getEntries().map(e=>({start:e.startTime,duration:e.duration})))).observe({type:'longtask',buffered:true})")
- page.goto(BASE+'/map.html',wait_until='domcontentloaded',timeout=90000);expect(page.locator('.atlas-point').first).to_be_visible(timeout=90000)
+ page.goto(BASE+('/map.html' if legacy else '/'),wait_until='domcontentloaded',timeout=90000);expect(page.locator('.atlas-point').first).to_be_visible(timeout=90000)
  interactive=page.evaluate('performance.now()');expect(page.locator('#atlas-tiles')).to_have_attribute('data-quality','full',timeout=90000);sharp=page.evaluate('performance.now()')
  page.evaluate("window.originalCastleIcon=document.querySelector('[data-point=\"Castle - Castle\"] img')");page.locator('#open-map-settings').click();response=page.evaluate("async()=>{let t=performance.now();let e=document.querySelector('#nightlord');e.value='Gladius';e.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return performance.now()-t}")
  if not legacy:assert page.evaluate("window.originalCastleIcon===document.querySelector('[data-point=\"Castle - Castle\"] img')")

@@ -16,7 +16,7 @@ npm run validate:data
 npm run serve
 ```
 
-打开 <http://localhost:4173>。
+打开 <http://localhost:4173> 默认进入地图。遗物检测入口为 <http://localhost:4173/relic.html>。
 
 ## 数据导入
 
@@ -53,7 +53,7 @@ node tools/import-game-data.mjs \
 
 缩放规则、调研取舍与验证范围见 [地图交互设计](docs/MAP_INTERACTION.md)。
 
-底图在档案数据完成前预加载，先显示轻量总览，再整体替换为高清切片。空闲时预载其他地形总览，省流量／2G 模式不预载其他地图；缓存最近两张高清地图。运行 `python3 tools/build-map-previews.py` 重建总览，`npm run test:preload` 验证慢网、切换竞态和缓存。
+底图在档案数据完成前预加载，先显示当前地形预览，再显示点位和高清图。切换地形时加载对应图片，缓存最近两张高清地图。运行 `python3 tools/build-map-previews.py` 重建总览，`npm run test:preload` 验证慢网、切换竞态和缓存。
 
 ## 地图资源优化
 
@@ -79,4 +79,4 @@ python3 tools/build-map-hd.py
 
 `data/sources/merchants/catalog.json` 保存公开商品事实快照，来源、版本与校验和见同目录 `provenance.json`。运行 `python3 tools/import-merchants.py` 重建中文浏览器数据（需要 OpenCC），再运行 `python3 tools/build-search-initials.py`。验证命令：`npm test`、`npm run test:merchant`、`npm run test:chinese`。
 
-地图与商人共用 `map.html`，电脑侧边显示商人面板，手机从底部展开。地图线索与商人线索分别保存，分享链接包含两者；开关面板保留地图缩放和当前输入。商品界面与数据首次打开时加载，后续开关复用。旧 `merchant.html` 分享链接自动迁移到同页面板。运行 `npm run test:map-merchant` 验证状态隔离、分享恢复、懒加载、失败重试和视野保留。
+地图与商人共用地图首页，电脑侧边显示商人面板，手机从底部展开。地图线索与商人线索分别保存，分享链接包含两者；开关面板保留地图缩放和当前输入。商品界面与数据首次打开时加载，后续开关复用。旧 `merchant.html` 分享链接自动迁移到同页面板。运行 `npm run test:map-merchant` 验证状态隔离、分享恢复、懒加载、失败重试和视野保留。

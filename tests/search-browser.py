@@ -31,7 +31,7 @@ with sync_playwright() as p:
         expect(details.locator('.atlas-option')).not_to_have_count(0)
         search.fill('不存在的敌人')
         expect(details.locator('.atlas-option')).to_have_count(0)
-        page.goto(BASE + '/index.html')
+        page.goto(BASE + '/relic.html')
         search = page.locator('#effect-query')
         expect(search).to_be_enabled()
         search.fill('hf xl')

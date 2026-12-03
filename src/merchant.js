@@ -1,4 +1,4 @@
-import { toolUrl, replaceToolUrl } from "./workspace-url.js";
+import { toolUrl, replaceToolUrl } from "./workspace-url.js?v=startup-2";
 import { matchesSearch } from "./search.js?v=merchant-1";
 import {
   SHOPS,

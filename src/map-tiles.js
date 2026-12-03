@@ -75,26 +75,3 @@ export function prepareMap(layout) {
   maps.set(layout, entry);
   return entry;
 }
-let warmScheduled = false;
-export function warmMapPreviews() {
-  const connection = navigator.connection;
-  if (
-    warmScheduled ||
-    connection?.saveData ||
-    /(^|-)2g$/.test(connection?.effectiveType || "")
-  )
-    return;
-  warmScheduled = true;
-  const run = async () => {
-    // Sequential low-priority work avoids a burst competing with foreground requests.
-    for (const layout of [...Object.values(MAP_LAYOUTS), "great_hollow_under"])
-      try {
-        await previewMap(layout).promise;
-      } catch {
-        /* On-demand retry remains available. */
-      }
-  };
-  if (globalThis.requestIdleCallback)
-    requestIdleCallback(run, { timeout: 2000 });
-  else setTimeout(run, 500);
-}

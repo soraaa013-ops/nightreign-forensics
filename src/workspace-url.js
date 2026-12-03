@@ -3,13 +3,13 @@
 const urls = new Map();
 
 export function toolAt(url) {
-  return url.pathname.endsWith("/map.html") ? "map" : "relic";
+  return url.pathname.endsWith("/relic.html") ? "relic" : "map";
 }
 
 export function toolUrl(tool) {
   const current = new URL(location.href);
   if (toolAt(current) === tool) return current;
-  return new URL(urls.get(tool) || (tool === "map" ? "map.html" : "./"), current);
+  return new URL(urls.get(tool) || (tool === "map" ? "./" : "relic.html"), current);
 }
 
 export function lastToolUrl(tool) {

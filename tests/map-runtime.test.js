@@ -8,12 +8,13 @@ import {
 } from "../src/map-query.js";
 const read = (n) => JSON.parse(fs.readFileSync(`data/${n}.json`));
 const original = [...read("map-data").records, ...read("map-dlc").records];
-const decoded = decodeMapRuntime(read("map-runtime"));
+const decoded = decodeMapRuntime(read("map-runtime-v2"));
 test("compact runtime restores every original layout, slot, tower floor and icon fact", () => {
   assert.deepEqual(decoded.records, original);
+  assert.deepEqual(decoded.labels, read("zh-CN").map);
   assert.deepEqual(decoded.iconRecords, read("map-icons").records);
   assert.equal(decoded.records.length, 520);
-  assert.ok(fs.statSync("data/map-runtime.json").size < 700000);
+  assert.ok(fs.statSync("data/map-runtime-v2.json").size < 400000);
 });
 test("both daily final centers use the matching base or expansion layout ID", () => {
   for (const { id } of original) {

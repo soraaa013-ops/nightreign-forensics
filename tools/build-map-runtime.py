@@ -61,6 +61,30 @@ for variation in source_rows('autogen_variation_list'):
     index = intern(coordinate(spot), event_points, point_ids)
     event_sites.setdefault(record_id, set()).add(index)
 assert centers.keys() == {r['id'] for r in records}
-payload={'schema':1,'circleCenters':centers,'woodPower':wood_power,'eventPoints':event_points,'eventSites':{k:sorted(v) for k,v in event_sites.items()},'metadata':base['metadata'],'slots':slots,'keys':keys,'icons':types,'records':records}
-path=ROOT/'data/map-runtime.json';path.write_text(json.dumps(payload,ensure_ascii=False,separators=(',',':'))+'\n')
+# Store each point description once, regardless of the enemies it can contain.
+sites, site_ids, values, value_ids = [], {}, [], {}
+compact_slots = []
+for slot in slots:
+    site = [slot['key'], slot['category'], slot['location']]
+    row = [intern(site, sites, site_ids), intern(slot['value'], values, value_ids)]
+    if 'floors' in slot:
+        row.append(slot['floors'])
+    compact_slots.append(row)
+
+# Record fields are named once in the file. Repeated bosses, terrain and spawn
+# names refer to the same value table as slot contents (including null).
+fields = [key for key in records[0] if key not in ('id', 'slots', 'icons')]
+compact_records = []
+for record in records:
+    assert record.keys() == records[0].keys()
+    compact_records.append([record['id'], [intern(record[k], values, value_ids) for k in fields],
+                            record['slots'], record['icons']])
+payload = {
+    'schema': 2, 'fields': fields, 'sites': sites, 'values': values,
+    'circleCenters': centers, 'woodPower': wood_power, 'eventPoints': event_points,
+    'eventSites': {k: sorted(v) for k, v in event_sites.items()},
+    'metadata': base['metadata'], 'slots': compact_slots, 'keys': keys,
+    'icons': types, 'records': compact_records, 'labels': read('zh-CN')['map'],
+}
+path=ROOT/'data/map-runtime-v2.json';path.write_text(json.dumps(payload,ensure_ascii=False,separators=(',',':'))+'\n')
 print(f'{len(records)} layouts, {len(slots)} unique slots, {path.stat().st_size} bytes')

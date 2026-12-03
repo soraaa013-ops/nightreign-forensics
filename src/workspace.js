@@ -1,4 +1,4 @@
-import { lastToolUrl, rememberUrl, toolAt, toolUrl } from "./workspace-url.js";
+import { lastToolUrl, rememberUrl, toolAt, toolUrl } from "./workspace-url.js?v=startup-2";
 
 const initial = document.querySelector("[data-workspace]");
 let active = initial.dataset.workspace;

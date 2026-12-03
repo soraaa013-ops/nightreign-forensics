@@ -5,16 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="查询黑夜君临的地图和商店货物，检查遗物词条组合，计算获得概率。"
+      content="根据夜王、地形和已见地点查找本局地图。"
     />
     <meta name="theme-color" content="#192226" />
-    <title>遗物检测｜黑夜君临工具</title>
+    <script>
+      // Old reports used the site root. Keep their query and target intact.
+      const params = new URLSearchParams(location.search);
+      if (params.has("effects") || params.has("template") ||
+          ["#checker", "#selected-panel", "#effect-picker"].includes(location.hash)) {
+        location.replace("relic.html" + location.search + location.hash);
+      } else if (!params.has("q")) {
+        // Start the usual terrain image before the deferred map modules run.
+        let terrain;
+        try { terrain = JSON.parse(sessionStorage.getItem("nightreign-map"))?.mapType; } catch {}
+        if (!terrain || terrain === "Default") {
+          const preview = document.createElement("link");
+          preview.rel = "preload";
+          preview.as = "image";
+          preview.fetchPriority = "high";
+          preview.href = "assets/maps/previews/default.webp";
+          document.head.append(preview);
+        }
+      }
+    </script>
+    <link rel="preload" as="fetch" crossorigin href="data/map-runtime-v2.json" />
+    <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="data/map-geometry.json" />
+    <link rel="preload" as="fetch" crossorigin fetchpriority="low" href="data/map-dlc-geometry.json?v=implied-1" />
+    <link rel="modulepreload" href="src/draft.js" />
+    <link rel="modulepreload" href="src/workspace-url.js?v=startup-2" />
+    <link rel="modulepreload" href="src/map-tiles.js?v=startup-2" />
+    <script data-workspace-module type="module" src="src/map-preload.js?v=startup-2"></script>
+    <title>地图查询｜黑夜君临工具</title>
     <link rel="stylesheet" href="styles.css?v=workspace-1" />
     <link rel="stylesheet" href="merchant.css?v=quality-2" />
   </head>
-  <body>
-    <div data-workspace="relic">
-    <a class="skip-link" href="#checker">跳到工具</a>
+  <body class="map-page">
+    <div data-workspace="map">
+    <a class="skip-link" href="#atlas-viewport">跳到工具</a>
     <noscript
       ><p>
         此工具需要启用浏览器的脚本功能才能进行本地检测与地图筛选。
@@ -22,159 +49,294 @@
     >
     <div class="noise" aria-hidden="true"></div>
     <header class="site-header workspace-header">
-      <a class="brand" href="./" aria-label="黑夜君临工具首页">
+      <a class="brand" data-switch="map" href="./" aria-label="黑夜君临工具首页">
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
         <strong>黑夜君临工具</strong>
       </a>
       <nav class="tool-nav" aria-label="切换工具">
-        <a href="map.html" data-switch="map">地图查询</a>
-        <a href="./" data-switch="relic" aria-current="page">遗物检测</a>
+        <a href="./" data-switch="map" aria-current="page">地图查询</a>
+        <a href="relic.html" data-switch="relic">遗物检测</a>
       </nav>
     </header>
-
-    <main id="top" class="tool-main">
-      <div class="page-heading">
-        <div>
-          <p class="kicker" id="data-stats">正在载入</p>
-          <h1>遗物检测</h1>
+    <main class="tool-main map-main">
+      <section class="atlas" aria-label="交互地图">
+        <div class="atlas-toolbar">
+          <div>
+            <h1>地图查询</h1>
+            <span id="atlas-count" role="status">正在载入</span>
+          </div>
+          <div class="map-top-actions">
+            <button id="open-merchant" type="button" disabled aria-controls="merchant-panel" aria-expanded="false">商店查询</button>
+            <button id="open-map-settings" type="button" disabled>
+              筛选<span id="filter-total"></span></button
+            ><button id="open-map-results" type="button" disabled>查看结果</button>
+          </div>
         </div>
-      </div>
-      <section class="relic-workspace" id="checker" aria-label="遗物检测工作台">
-        <div class="relic-search-column">
-          <label class="template-field"
-            ><span>遗物颜色</span
-            ><select id="template" form="relic-form" required disabled>
-              <option>规则载入中…</option>
-            </select></label
-          >
-          <section id="effect-picker" aria-labelledby="picker-title">
-            <div class="picker-header">
-              <div>
-                <p class="kicker" id="picker-step">选择词条</p>
-                <h2 id="picker-title">搜索并添加词条</h2>
-              </div>
-              <a class="secondary" href="#selected-panel">查看已选</a>
-            </div>
-            <label class="picker-search"
-              ><span>搜索词条</span
-              ><input
-                type="search"
-                id="effect-query"
-                placeholder="例如：回血、追踪者 大招、出击 火焰"
-                autocomplete="off"
-            /></label>
-            <div class="picker-filters">
-              <label
-                ><span>效果类型</span
-                ><select id="effect-category">
-                  <option value="">全部类型</option>
-                </select></label
-              ><label
-                ><span>角色</span
-                ><select id="effect-character">
-                  <option value="">全部角色</option>
-                </select></label
-              ><button
-                type="button"
-                class="secondary"
-                id="reset-effect-filters"
-              >
-                清除筛选
-              </button>
-            </div>
-            <label class="toggle-field"
-              ><input
-                type="checkbox"
-                id="include-unsupported"
-              />同时查看当前模板无法抽取的词条</label
-            >
-            <div
-              id="slot-tabs"
-              class="slot-tabs"
-              role="group"
-              aria-label="选择要填写的词条位置"
-            ></div>
-            <p id="selection-feedback" class="selection-feedback" role="status">
-              点击词条填入第一条，随后可以继续选择。
-            </p>
-            <p id="effect-count" role="status"></p>
-            <div id="effect-results" class="effect-results"></div>
-            <button type="button" id="more-effects" class="secondary" hidden>
-              显示更多词条
-            </button>
-          </section>
-        </div>
-        <aside
-          id="selected-panel"
-          class="selected-panel"
-          aria-label="已选遗物与报告"
-        >
-          <form id="relic-form" aria-busy="true">
-            <div class="panel-heading">
-              <h2 id="checker-title">已选词条</h2>
-              <button
-                type="button"
-                id="undo-relic"
-                class="text-button"
-                disabled
-              >
-                撤销上一步
-              </button>
-            </div>
-            <div
-              class="slots"
-              id="selected-effects"
-              aria-label="已选词条"
-            ></div>
-            <p id="form-error" role="alert"></p>
-            <div class="form-actions">
-              <button class="secondary" type="button" id="randomize">
-                填入示例</button
-              ><button class="secondary" type="reset">清空</button
-              ><button class="secondary" type="submit">重新检测</button>
-            </div>
-          </form>
-          <p class="status-message" id="action-status" role="status"></p>
-          <button class="retry" id="retry" hidden>重新加载规则</button>
-          <section
-            class="report"
-            id="report"
-            aria-live="polite"
-            aria-labelledby="report-title"
-          >
-            <div class="report-stamp" id="report-stamp">未选齐</div>
-            <div class="report-copy">
-              <p class="kicker">检测报告</p>
-              <h3 id="report-title">已选 0 / 3 条</h3>
-              <p id="report-summary">请选择三条词条。</p>
-              <p class="report-probability" id="report-probability" hidden></p>
-              <ol id="report-order" hidden></ol>
-              <p class="report-meta">
-                数据版本：<span id="ruleset-version">载入中</span>
-              </p>
-            </div>
-          </section>
-          <button class="submit" type="button" id="copy-report" disabled>
-            复制报告链接
+        <section class="encounters" hidden aria-label="本局战斗">
+          <div id="atlas-bosses"></div>
+          <div class="invasion-row">
+            <span id="atlas-event"></span>
+            <button id="atlas-special" type="button" aria-controls="atlas-circles" aria-pressed="false" hidden>显示特殊位置</button>
+            <span id="atlas-wood-key" hidden><b aria-hidden="true">✿</b> 森林增益</span>
+            <span class="circle-key">①② 最终圈心</span>
+          </div>
+        </section>
+        <div class="atlas-body">
+          <details id="atlas-layer-menu">
+            <summary id="atlas-layer-name">据点</summary>
+            <div id="atlas-layers" role="group" aria-label="显示哪类点位"></div>
+          </details>
+          <div class="atlas-controls">
+            <button type="button" id="atlas-in" aria-label="放大地图">＋</button
+            ><button type="button" id="atlas-out" aria-label="缩小地图">
+              −</button
+            ><button type="button" id="atlas-fit">全图</button>
+          </div>
+          <button type="button" id="atlas-back" class="atlas-back" hidden>
+            返回放大前
           </button>
-        </aside>
+          <button type="button" id="atlas-names" aria-pressed="false" hidden>全部名称</button>
+          <span id="atlas-scale" class="atlas-scale" aria-hidden="true"></span>
+          <button type="button" id="atlas-undo" class="map-undo" disabled>
+            撤销
+          </button>
+          <div
+            id="atlas-viewport"
+            tabindex="0"
+            role="region"
+            aria-label="可拖动和缩放的地图；方向键移动，加减键缩放，点位可通过制表键选择"
+          >
+            <button type="button" id="atlas-depth" class="atlas-depth" hidden>
+              地表 · 切换地下
+            </button>
+            <div id="atlas-tiles" aria-hidden="true"></div>
+            <div id="atlas-circles" aria-hidden="true"></div>
+            <svg id="atlas-leaders" aria-hidden="true"></svg>
+            <div id="atlas-points"></div>
+            <div id="atlas-labels" aria-hidden="true"></div>
+            <div id="atlas-toast" role="status" hidden></div>
+            <p id="atlas-loading" role="status" hidden>正在载入地图…</p>
+          </div>
+          <section
+            id="atlas-editor"
+            aria-labelledby="atlas-point-title"
+            hidden
+          ></section>
+        </div>
+        <p id="atlas-hint" class="sr-only"></p>
+        <p id="atlas-status" role="status" class="sr-only"></p>
       </section>
-      <details class="data-notes">
-        <summary>数据范围与检测规则</summary>
-        <p>目前只能检查正面词条。</p>
-      </details>
-      <a
-        id="relic-result-link"
-        class="mobile-result-link"
-        href="#selected-panel"
-        >已选 0 / 3 条 · 查看已选</a
+      <dialog
+        id="map-settings"
+        class="map-drawer compact-settings"
+        aria-labelledby="settings-title"
       >
+        <div class="drawer-heading">
+          <h2 id="settings-title">
+            筛选 <small id="settings-count" role="status"></small>
+          </h2>
+          <div class="settings-tabs" role="group" aria-label="设置分类">
+            <button
+              type="button"
+              id="settings-filter-tab"
+              aria-pressed="true"
+              aria-controls="settings-filter-pane"
+            >
+              条件
+            </button>
+            <button
+              type="button"
+              id="settings-display-tab"
+              aria-pressed="false"
+              aria-controls="settings-display-pane"
+            >
+              显示
+            </button>
+          </div>
+          <button type="button" data-close-drawer="map-settings">完成</button>
+        </div>
+        <div class="settings-scroll">
+          <section id="settings-filter-pane" aria-label="筛选条件">
+            <div id="atlas-facets"></div>
+            <section
+              class="map-workbench"
+              aria-label="地图筛选工作台"
+              id="map-query-title"
+            >
+              <div class="map-input-column">
+                <form id="map-form" aria-busy="true">
+                  <details id="base-filters" hidden>
+                    <summary>出生位置</summary>
+                    <div class="base-filter-fields">
+                      <label
+                        ><span>夜王</span
+                        ><select id="nightlord">
+                          <option value="">不限</option>
+                        </select></label
+                      >
+                      <label
+                        ><span>特殊地形</span
+                        ><select id="map-type">
+                          <option value="">不限</option>
+                        </select></label
+                      >
+                      <label
+                        ><span>出生点</span
+                        ><select id="spawn">
+                          <option value="">不限</option>
+                        </select></label
+                      >
+                    </div>
+                  </details>
+                  <details class="active-filters" aria-label="已选条件">
+                    <summary>
+                      已选条件 <span id="active-filter-count"></span>
+                    </summary>
+                    <div id="filter-chips"></div>
+                    <p id="filter-empty" hidden></p>
+                  </details>
+                  <details id="text-search" class="clue-builder" open>
+                    <summary>敌人 / 据点</summary>
+                    <section aria-label="敌人或据点搜索">
+                      <label class="sr-only" for="clue-search"
+                        >搜索敌人或据点</label
+                      >
+                      <input
+                        id="clue-search"
+                        type="search"
+                        placeholder="搜索敌人、据点"
+                        autocomplete="off"
+                      />
+                      <div
+                        id="quick-clues"
+                        class="quick-searches"
+                        aria-label="常用搜索"
+                      ></div>
+                      <details id="location-details">
+                        <summary>限定位置</summary>
+                        <div class="clue-filters">
+                          <label
+                            ><span>类型</span
+                            ><select id="clue-category">
+                              <option value="">全部类型</option>
+                            </select></label
+                          >
+                          <label
+                            ><span>位置</span
+                            ><select id="clue-location">
+                              <option value="">不限</option>
+                            </select></label
+                          >
+                        </div>
+                      </details>
+                      <p id="clue-count" class="sr-only" role="status"></p>
+                      <div id="clue-results" class="clue-results"></div>
+                      <button
+                        id="more-clues"
+                        type="button"
+                        class="secondary"
+                        hidden
+                      >
+                        更多
+                      </button>
+                    </section>
+                  </details>
+                  <p
+                    id="map-feedback"
+                    class="selection-feedback sr-only"
+                    role="status"
+                  ></p>
+                </form>
+              </div>
+            </section>
+          </section>
+          <section id="settings-display-pane" aria-label="地图显示" hidden>
+            <details class="map-guide" id="atlas-display-settings" open>
+              <summary class="sr-only">地图显示</summary>
+              <label class="atlas-setting-check"
+                ><input
+                  id="atlas-autozoom"
+                  type="checkbox"
+                  checked
+                />点击密集处放大</label
+              >
+            </details>
+          </section>
+        </div>
+        <div class="form-actions settings-actions">
+          <button class="secondary" type="button" id="undo-map" disabled>
+            撤销
+          </button>
+          <button
+            class="secondary"
+            type="reset"
+            form="map-form"
+            aria-label="清空全部条件"
+          >
+            清空
+          </button>
+          <button class="secondary" type="button" id="share-map">分享</button>
+          <button type="button" id="settings-results">查看结果</button>
+        </div>
+      </dialog>
+      <dialog
+        id="map-results-dialog"
+        class="map-drawer"
+        aria-labelledby="results-title"
+      >
+        <div class="drawer-heading">
+          <div>
+            <h2 id="results-title">匹配地图</h2>
+          </div>
+          <button type="button" id="results-filters">调整筛选</button>
+          <button type="button" data-close-drawer="map-results-dialog">
+            返回地图
+          </button>
+        </div>
+        <aside id="map-output" class="map-output" aria-label="地图筛选结果">
+          <section class="candidate-panel" aria-live="polite">
+            <div class="candidate-count">
+              <strong id="candidate-count">—</strong><span>张匹配地图</span>
+            </div>
+            <div>
+              <p class="kicker">建议查看的地点</p>
+              <h3 id="next-clue">等待基础信息</h3>
+              <p id="candidate-summary">正在载入…</p>
+              <button class="clue-action" id="use-clue" type="button" hidden>
+                标记这个地点
+              </button>
+            </div>
+          </section>
+          <section id="map-result" class="map-result" hidden></section>
+          <details class="data-notes">
+            <summary>数据范围</summary>
+            <p id="map-version"></p>
+          </details>
+        </aside>
+      </dialog>
+      <a id="map-result-link" href="#map-output" hidden>查看结果</a>
     </main>
+    <button class="retry" id="map-retry" hidden>重新加载地图</button>
     <footer>
-      <span>黑夜君临非官方玩家工具</span>
+      <span>黑夜君临非官方玩家工具</span
+      ><span>本体与见弃空洞者 · 520 份布局。</span>
     </footer>
+    <dialog
+      id="merchant-panel"
+      class="merchant-panel"
+      aria-labelledby="merchant-panel-title"
+    >
+      <div class="merchant-panel-bar">
+        <h2 id="merchant-panel-title">商店查询</h2>
+        <button id="close-merchant" type="button" aria-label="关闭商人面板">
+          收起
+        </button>
+      </div>
+      <div id="merchant-panel-body"><p role="status">正在载入商品</p></div>
+    </dialog>
     </div>
-    <script data-workspace-module type="module" src="src/app.js?v=copy-1"></script>
-    <script type="module" src="src/workspace.js?v=1"></script>
+    <script data-workspace-module type="module" src="src/map-merchant.js?v=startup-2"></script>
+    <script data-workspace-module type="module" src="src/map.js?v=startup-2"></script>
+    <script type="module" src="src/workspace.js?v=startup-2"></script>
   </body>
 </html>

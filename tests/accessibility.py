@@ -8,12 +8,12 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
  b=p.chromium.launch();page=b.new_page()
  results=[]
- for path in ['','map.html','merchant.html']:
+ for path in ['relic.html','map.html','merchant.html']:
   page.goto(BASE+'/'+path);page.wait_for_load_state('networkidle')
   if path=='merchant.html':page.wait_for_selector('#merchant-workspace:not([hidden])')
   for state in (['initial','active','resolved'] if path=='merchant.html' else ['initial','active']):
    if state=='active':
-    if not path:
+    if path=='relic.html':
      page.get_by_role('button',name='填入示例').click();page.locator('.slot-tab').first.click();page.locator('#effect-query').fill('回血')
     elif path=='map.html':page.locator('#open-map-results').click();page.locator('#use-clue').click()
     else:

@@ -1,5 +1,5 @@
-import { toolUrl } from "./workspace-url.js";
-import { MAP_LAYOUTS, previewMap } from "./map-tiles.js?v=perf-1";
+import { toolUrl } from "./workspace-url.js?v=startup-2";
+import { MAP_LAYOUTS, previewMap } from "./map-tiles.js?v=startup-2";
 import { readDraft } from "./draft.js";
 let state;
 try {

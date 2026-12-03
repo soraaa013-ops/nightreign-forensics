@@ -1,6 +1,6 @@
 // Keep previously shared merchant URLs working in the combined workspace.
 const old = new URL(location.href);
-const url = new URL("map.html", location.href);
+const url = new URL("./", location.href);
 url.searchParams.set("panel", "merchant");
 if (old.searchParams.has("q"))
   url.searchParams.set("merchant", old.searchParams.get("q"));

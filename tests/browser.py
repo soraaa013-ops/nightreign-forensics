@@ -9,7 +9,7 @@ maps=json.loads((ROOT/'data/map-data.json').read_text());locale=json.loads((ROOT
 maps['records'] += json.loads((ROOT/'data/map-dlc.json').read_text())['records']
 
 def passed(name):checks.append(name);print('PASS',name,flush=True)
-def ready(page,path='/',fresh=True):
+def ready(page,path='/relic.html',fresh=True):
  if fresh and page.url.startswith(BASE):page.evaluate('sessionStorage.clear()')
  page.goto(BASE+path);page.wait_for_load_state('networkidle');expect(page.locator('form')).to_have_attribute('aria-busy','false')
 def no_overflow(page):assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -81,7 +81,7 @@ with sync_playwright() as p:
  open_details(page,'text-search');page.locator('#quick-clues').get_by_role('button',name='魔像',exact=True).click();expect(page.locator('#clue-search')).to_have_value('魔像');expect(page.locator('.clue-option')).to_have_count(2)
  count=int(re.search(r'\d+',page.locator('.clue-option small').first.inner_text()).group());page.locator('.clue-option').first.click();expect(page.locator('#candidate-count')).to_have_text(str(count));expect(page.locator('#map-feedback')).to_contain_text('已添加')
  mapshare=page.url;page.reload();page.wait_for_load_state('networkidle');expect(page.locator('#candidate-count')).to_have_text(str(count))
- ready(page,'/',fresh=False);ready(page,'/map.html',fresh=False);expect(page.locator('#candidate-count')).to_have_text(str(count))
+ ready(page,'/relic.html',fresh=False);ready(page,'/map.html',fresh=False);expect(page.locator('#candidate-count')).to_have_text(str(count))
  # Independently restore the shared link in a fresh tab.
  other=browser.new_page();ready(other,mapshare.removeprefix(BASE));expect(other.locator('#candidate-count')).to_have_text(str(count));other.close()
  ready(page,mapshare.removeprefix(BASE));settings(page);page.locator('.filter-chip').click();expect(page.locator('#candidate-count')).to_have_text('520');page.locator('#undo-map').click();expect(page.locator('#candidate-count')).to_have_text(str(count))
@@ -116,17 +116,17 @@ with sync_playwright() as p:
  assert not re.search('[A-Za-zＡ-Ｚａ-ｚ]|绝活|对著',page.locator('main').inner_text())
  page.screenshot(path=str(OUT/'map-result-desktop.png'),full_page=True)
  passed('Unique match, grouped complete details, Chinese-only content')
- for filename,path,retry in [('game-data.json','/','重新加载规则'),('map-runtime.json*','/map.html','重新加载地图'),('zh-CN.json','/','重新加载规则')]:
+ for filename,path,retry in [('game-data.json','/relic.html','重新加载规则'),('map-runtime-v2.json*','/map.html','重新加载地图'),('zh-CN.json','/relic.html','重新加载规则')]:
   pattern='**/data/'+filename;page.route(pattern,lambda route:route.fulfill(status=503,body='unavailable'));ready(page,path);expect(page.get_by_role('button',name=retry)).to_be_visible()
-  expect(page.locator('#effect-query' if path=='/' else '#clue-search')).to_be_disabled();page.unroute(pattern);page.get_by_role('button',name=retry).click();expect(page.get_by_role('button',name=retry)).to_be_hidden()
+  expect(page.locator('#effect-query' if path=='/relic.html' else '#clue-search')).to_be_disabled();page.unroute(pattern);page.get_by_role('button',name=retry).click();expect(page.get_by_role('button',name=retry)).to_be_hidden()
  passed('Rule/map/locale loading failure and retry')
  for width in [320,390,768,1440]:
   page.set_viewport_size({'width':width,'height':844})
-  for path,search,name in [('/','#effect-query','relic'),('/map.html','#clue-search','map')]:
-   ready(page,path);no_overflow(page);assert page.locator(search if path=='/' else '#atlas-viewport').bounding_box()['y']<450
-   if path!='/':open_details(page,'text-search')
-   page.locator(search).fill('回血' if path=='/' else '魔像')
-   page.locator('.effect-option' if path=='/' else '.clue-option').first.click();no_overflow(page)
+  for path,search,name in [('/relic.html','#effect-query','relic'),('/map.html','#clue-search','map')]:
+   ready(page,path);no_overflow(page);assert page.locator(search if path=='/relic.html' else '#atlas-viewport').bounding_box()['y']<450
+   if path!='/relic.html':open_details(page,'text-search')
+   page.locator(search).fill('回血' if path=='/relic.html' else '魔像')
+   page.locator('.effect-option' if path=='/relic.html' else '.clue-option').first.click();no_overflow(page)
    if path=='/map.html':
     page.locator('[data-close-drawer="map-settings"]').click();page.locator('#open-map-results').click();expect(page.locator('#map-output')).to_be_visible();page.locator('[data-close-drawer="map-results-dialog"]').click()
    elif width<801:

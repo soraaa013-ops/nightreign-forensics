@@ -1,4 +1,4 @@
-import { toolUrl, replaceToolUrl } from "./workspace-url.js";
+import { toolUrl, replaceToolUrl } from "./workspace-url.js?v=startup-2";
 import { inspectRelic, listTemplateEffects } from "./check.js?v=copy-1";
 import { readDraft, writeDraft } from "./draft.js";
 import { loadJson, localizeRelics } from "./locale.js";

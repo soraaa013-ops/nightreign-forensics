@@ -1,4 +1,4 @@
-import { toolUrl, replaceToolUrl } from "./workspace-url.js";
+import { toolUrl, replaceToolUrl } from "./workspace-url.js?v=startup-2";
 const panel = document.getElementById("merchant-panel");
 const body = document.getElementById("merchant-panel-body");
 const trigger = document.getElementById("open-merchant");
@@ -16,7 +16,7 @@ function panelState(open) {
 async function populate() {
   body.setAttribute("aria-busy", "true");
   try {
-    const response = await fetch("merchant.html?v=copy-1");
+    const response = await fetch("merchant.html?v=startup-2");
     if (!response.ok) throw Error("template");
     const documentFragment = new DOMParser().parseFromString(
       await response.text(),
@@ -29,7 +29,7 @@ async function populate() {
     section.append(...main.childNodes);
     section.querySelector("h1")?.remove();
     body.replaceChildren(section);
-    api = await import("./merchant.js?v=workspace-1");
+    api = await import("./merchant.js?v=startup-2");
     await api.ready;
     if (selectedShop) api.selectShop(selectedShop);
   } catch {
