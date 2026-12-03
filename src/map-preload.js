@@ -1,8 +1,9 @@
+import { toolUrl } from "./workspace-url.js";
 import { MAP_LAYOUTS, previewMap } from "./map-tiles.js?v=perf-1";
 import { readDraft } from "./draft.js";
 let state;
 try {
-  const params = new URLSearchParams(location.search);
+  const params = toolUrl("map").searchParams;
   state = params.has("q")
     ? JSON.parse(params.get("q"))
     : readDraft("nightreign-map");

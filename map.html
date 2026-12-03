@@ -5,16 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="遗物警察局地图档案科：通过观察信息反查黑夜君临地图布局。"
+      content="地图档案馆：通过观察信息反查黑夜君临地图布局。"
     />
     <meta name="theme-color" content="#192226" />
     <link rel="modulepreload" href="src/map-tiles.js?v=perf-1" />
-    <script type="module" src="src/map-preload.js?v=perf-1"></script>
-    <title>地图档案科｜遗物警察局</title>
-    <link rel="stylesheet" href="styles.css?v=paper-1" />
+    <script data-workspace-module type="module" src="src/map-preload.js?v=workspace-1"></script>
+    <title>地图档案馆｜黑夜君临工具</title>
+    <link rel="stylesheet" href="styles.css?v=workspace-1" />
     <link rel="stylesheet" href="merchant.css?v=quality-2" />
   </head>
   <body class="map-page">
+    <div data-workspace="map">
     <a class="skip-link" href="#atlas-viewport">跳到工具</a>
     <noscript
       ><p>
@@ -22,36 +23,28 @@
       </p></noscript
     >
     <div class="noise" aria-hidden="true"></div>
-    <header class="site-header">
-      <a class="brand" href="index.html" aria-label="返回遗物警察局"
-        ><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span
-        ><span
-          ><strong>遗物警察局</strong><small>黑夜君临 · 地图档案</small></span
-        ></a
-      >
-      <nav class="tool-nav" aria-label="工具导航">
-        <a href="index.html#checker">遗物检测</a
-        ><a aria-current="page" href="map.html">地图档案</a>
-        <a
-          href="#merchant-panel"
-          id="open-merchant"
-          aria-controls="merchant-panel"
-          aria-expanded="false"
-          >商人种子</a
-        >
+    <header class="site-header workspace-header">
+      <a class="brand" data-switch="relic" href="./" aria-label="黑夜君临工具首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <strong>黑夜君临工具</strong>
+      </a>
+      <nav class="tool-nav" aria-label="切换工具">
+        <a href="map.html" data-switch="map" aria-current="page">地图档案馆</a>
+        <a href="./" data-switch="relic">遗物警察局</a>
       </nav>
     </header>
     <main class="tool-main map-main">
       <section class="atlas" aria-label="交互地图">
         <div class="atlas-toolbar">
           <div>
-            <h1>地图档案</h1>
+            <h1>地图档案馆</h1>
             <span id="atlas-count" role="status">正在载入</span>
           </div>
           <div class="map-top-actions">
-            <button id="open-map-settings" type="button">
+            <button id="open-merchant" type="button" disabled aria-controls="merchant-panel" aria-expanded="false">商人种子</button>
+            <button id="open-map-settings" type="button" disabled>
               筛选<span id="filter-total"></span></button
-            ><button id="open-map-results" type="button">查看档案</button>
+            ><button id="open-map-results" type="button" disabled>查看档案</button>
           </div>
         </div>
         <section class="encounters" hidden aria-label="本局战斗">
@@ -298,7 +291,7 @@
       </dialog>
       <a id="map-result-link" href="#map-output" hidden>查看档案</a>
     </main>
-    <button class="retry" id="retry" hidden>重新加载地图</button>
+    <button class="retry" id="map-retry" hidden>重新加载地图</button>
     <footer>
       <span>遗物警察局 · 地图档案科</span
       ><span>本体与见弃空洞者 · 520 份布局。</span>
@@ -316,7 +309,9 @@
       </div>
       <div id="merchant-panel-body"><p role="status">正在载入商品</p></div>
     </dialog>
-    <script type="module" src="src/map-merchant.js?v=paper-1"></script>
-    <script type="module" src="src/map.js?v=implied-1"></script>
+    </div>
+    <script data-workspace-module type="module" src="src/map-merchant.js?v=workspace-1"></script>
+    <script data-workspace-module type="module" src="src/map.js?v=workspace-1"></script>
+    <script type="module" src="src/workspace.js?v=1"></script>
   </body>
 </html>

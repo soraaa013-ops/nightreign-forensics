@@ -215,6 +215,7 @@ export async function createAtlas({ data, zh, getState, change }) {
       cancelAnimationFrame(drawFrame);
       drawFrame = 0;
     }
+    if (!viewport.clientWidth || !viewport.clientHeight) return;
     measure();
     tiles.style.width = `${size}px`;
     tiles.style.height = `${size}px`;

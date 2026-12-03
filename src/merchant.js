@@ -1,3 +1,4 @@
+import { toolUrl, replaceToolUrl } from "./workspace-url.js";
 import { matchesSearch } from "./search.js?v=merchant-1";
 import {
   SHOPS,
@@ -25,9 +26,9 @@ const button = (text, handler, cls) => {
   n.onclick = handler;
   return n;
 };
-const embedded = document.body.classList.contains("map-page");
+const embedded = Boolean(document.getElementById("merchant-panel"));
 const stateParam = embedded ? "merchant" : "q";
-let requestedShop = new URL(location.href).searchParams.get("shop");
+let requestedShop = toolUrl("map").searchParams.get("shop");
 const compare = new Intl.Collator("zh-CN").compare;
 let data,
   state = { mode: "deep", observations: [] },
@@ -38,11 +39,11 @@ let data,
   suggestionLimit = 10,
   stockLimit = 20;
 function save() {
-  const url = new URL(location.href);
+  const url = toolUrl("map");
   url.searchParams.set(stateParam, JSON.stringify(state));
   if (embedded) url.searchParams.set("panel", "merchant");
   url.searchParams.set("shop", viewShop);
-  window.history.replaceState(null, "", url);
+  replaceToolUrl("map", url);
   try {
     localStorage.setItem("merchant-state-v2", JSON.stringify(state));
   } catch {}
@@ -307,7 +308,7 @@ async function load() {
     let initial;
     let migratedEffects = false;
     try {
-      const shared = new URL(location.href).searchParams.get(stateParam);
+      const shared = toolUrl("map").searchParams.get(stateParam);
       const saved = shared ? null : localStorage.getItem("merchant-state-v2");
       if (shared || saved) initial = JSON.parse(shared || saved);
       else {

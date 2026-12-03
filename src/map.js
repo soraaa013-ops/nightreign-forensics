@@ -1,6 +1,7 @@
+import { toolUrl, replaceToolUrl } from "./workspace-url.js";
 const compareChinese = new Intl.Collator("zh-CN").compare;
 import { decodeMapRuntime } from "./map-runtime.js?v=special-sites-1";
-import { createAtlas } from "./map-atlas.js?v=implied-1";
+import { createAtlas } from "./map-atlas.js?v=workspace-1";
 import { recommendObservation } from "./map-filter.js";
 import {
   queryMaps,
@@ -21,7 +22,7 @@ const candidateCount = $("#candidate-count"),
   candidateSummary = $("#candidate-summary"),
   resultPanel = $("#map-result"),
   clueButton = $("#use-clue"),
-  retry = $("#retry");
+  retry = $("#map-retry");
 const clueSearch = $("#clue-search"),
   clueCategory = $("#clue-category"),
   clueLocation = $("#clue-location");
@@ -308,10 +309,10 @@ function update(recordHistory = true) {
     current.mapType ||
     current.spawn ||
     current.observations.length;
-  const url = new URL(location.href);
+  const url = toolUrl("map");
   if (hasConditions) url.searchParams.set("q", JSON.stringify(current));
   else url.searchParams.delete("q");
-  history.replaceState(null, "", url);
+  replaceToolUrl("map", url);
   candidates = queryMaps(mapData.records, state());
   candidateCount.textContent = candidates.length;
   const conditionCount =
@@ -513,7 +514,7 @@ async function init() {
         "#map-form select,#map-form button,#map-form input,#atlas-facets select,.settings-actions button",
       )
       .forEach((element) => (element.disabled = false));
-    const params = new URLSearchParams(location.search);
+    const params = toolUrl("map").searchParams;
     let saved = null,
       invalidLink = false;
     if (params.has("q")) {
@@ -581,11 +582,9 @@ for (const [buttonId, dialogId] of [
   ["open-map-settings", "map-settings"],
   ["open-map-results", "map-results-dialog"],
 ]) {
-  document
-    .getElementById(buttonId)
-    .addEventListener("click", () =>
-      document.getElementById(dialogId).showModal(),
-    );
+  const trigger = document.getElementById(buttonId);
+  trigger.addEventListener("click", () => document.getElementById(dialogId).showModal());
+  trigger.disabled = false;
 }
 for (const button of document.querySelectorAll("[data-close-drawer]"))
   button.addEventListener("click", () =>

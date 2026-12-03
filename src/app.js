@@ -1,3 +1,4 @@
+import { toolUrl, replaceToolUrl } from "./workspace-url.js";
 import { inspectRelic, listTemplateEffects } from "./check.js";
 import { readDraft, writeDraft } from "./draft.js";
 import { loadJson, localizeRelics } from "./locale.js";
@@ -284,21 +285,23 @@ function changed(recordHistory = true) {
       : `下一次选择填入第 ${activeSlot + 1} 条。`;
 
   feedback.replaceChildren();
+  const url = toolUrl("relic");
+  url.hash = "";
   if (selected.every(Boolean)) {
     const result = inspectRelic(
       { templateId: currentTemplate().id, effectIds: selected },
       gameData,
     );
     render(result);
-    history.replaceState(
-      null,
-      "",
-      `${location.pathname}?${new URLSearchParams({ template: templateSelect.value, effects: selected.join(",") })}`,
-    );
+    url.search = new URLSearchParams({
+      template: templateSelect.value,
+      effects: selected.join(","),
+    });
   } else {
     waiting();
-    history.replaceState(null, "", location.pathname);
+    url.search = "";
   }
+  replaceToolUrl("relic", url);
 }
 $("#report-order").after(
   button(
@@ -450,7 +453,7 @@ async function init() {
       .querySelectorAll("input,select,button")
       .forEach((el) => (el.disabled = false));
     refreshPool();
-    const params = new URLSearchParams(location.search);
+    const params = toolUrl("relic").searchParams;
     const ids = (params.get("effects") || "").split(",");
     if (params.has("template") || params.has("effects")) {
       if (

@@ -1,3 +1,4 @@
+import { toolUrl, replaceToolUrl } from "./workspace-url.js";
 const panel = document.getElementById("merchant-panel");
 const body = document.getElementById("merchant-panel-body");
 const trigger = document.getElementById("open-merchant");
@@ -6,10 +7,10 @@ let loaded,
   returnFocus = trigger,
   selectedShop;
 function panelState(open) {
-  const url = new URL(location.href);
+  const url = toolUrl("map");
   if (open) url.searchParams.set("panel", "merchant");
   else url.searchParams.delete("panel");
-  history.replaceState(null, "", url);
+  replaceToolUrl("map", url);
   trigger.setAttribute("aria-expanded", String(open));
 }
 async function populate() {
@@ -28,7 +29,7 @@ async function populate() {
     section.append(...main.childNodes);
     section.querySelector("h1")?.remove();
     body.replaceChildren(section);
-    api = await import("./merchant.js?v=quality-2");
+    api = await import("./merchant.js?v=workspace-1");
     await api.ready;
     if (selectedShop) api.selectShop(selectedShop);
   } catch {
@@ -67,6 +68,7 @@ trigger.onclick = (event) => {
   event.preventDefault();
   panel.open ? close() : open(null, trigger);
 };
+trigger.disabled = false;
 document.getElementById("close-merchant").onclick = close;
 panel.addEventListener("cancel", (event) => {
   event.preventDefault();
@@ -85,5 +87,5 @@ document.addEventListener("click", (event) => {
   event.preventDefault();
   open(new URL(link.href).searchParams.get("shop"), link);
 });
-if (new URL(location.href).searchParams.get("panel") === "merchant")
-  open(new URL(location.href).searchParams.get("shop"));
+if (toolUrl("map").searchParams.get("panel") === "merchant")
+  open(toolUrl("map").searchParams.get("shop"));

@@ -5,13 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="遗物警察局：黑夜君临遗物词条合法性检测工具。"
+      content="黑夜君临工具：查询地图档案、商人货物，检测遗物词条与概率。"
     />
-    <meta name="theme-color" content="#090b0e" />
-    <title>遗物警察局｜遗物合法检测</title>
-    <link rel="stylesheet" href="styles.css?v=paper-1" />
+    <meta name="theme-color" content="#192226" />
+    <title>遗物警察局｜黑夜君临工具</title>
+    <link rel="stylesheet" href="styles.css?v=workspace-1" />
+    <link rel="stylesheet" href="merchant.css?v=quality-2" />
   </head>
   <body>
+    <div data-workspace="relic">
     <a class="skip-link" href="#checker">跳到工具</a>
     <noscript
       ><p>
@@ -19,29 +21,21 @@
       </p></noscript
     >
     <div class="noise" aria-hidden="true"></div>
-    <header class="site-header">
-      <a class="brand" href="#top" aria-label="遗物警察局首页">
+    <header class="site-header workspace-header">
+      <a class="brand" href="./" aria-label="黑夜君临工具首页">
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span
-          ><strong>遗物警察局</strong><small>黑夜君临 · 玩家工具</small></span
-        >
+        <strong>黑夜君临工具</strong>
       </a>
-      <div class="header-tools">
-        <nav class="tool-nav" aria-label="工具导航">
-          <a aria-current="page" href="index.html#checker">遗物检测</a
-          ><a href="map.html">地图档案</a>
-          <a href="map.html?panel=merchant">商人种子</a>
-        </nav>
-        <div class="case-status">
-          <span></span><b id="data-stats">正在载入</b>
-        </div>
-      </div>
+      <nav class="tool-nav" aria-label="切换工具">
+        <a href="map.html" data-switch="map">地图档案馆</a>
+        <a href="./" data-switch="relic" aria-current="page">遗物警察局</a>
+      </nav>
     </header>
 
     <main id="top" class="tool-main">
       <div class="page-heading">
         <div>
-          <p class="kicker">黑夜君临 · 遗物工具</p>
+          <p class="kicker" id="data-stats">正在载入</p>
           <h1>遗物检测</h1>
         </div>
       </div>
@@ -180,6 +174,8 @@
     <footer>
       <span>遗物警察局 · 非官方玩家工具</span><span>谨慎截图，理性出警。</span>
     </footer>
-    <script type="module" src="src/app.js?v=paper-1"></script>
+    </div>
+    <script data-workspace-module type="module" src="src/app.js?v=workspace-1"></script>
+    <script type="module" src="src/workspace.js?v=1"></script>
   </body>
 </html>

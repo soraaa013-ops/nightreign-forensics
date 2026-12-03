@@ -2377,3 +2377,28 @@ footer {
   box-shadow: 0 0 0 1px #dfd7b9;
   filter: none;
 }
+
+/* Both workspaces share the same switcher. */
+.site-header.workspace-header {
+  height: 56px;
+  padding: 6px max(20px, calc((100vw - 1320px) / 2));
+  color: #edf1eb;
+  background: #192226;
+  border-bottom: 1px solid #3b4648;
+}
+.workspace-header .brand, .workspace-header .brand strong { color: inherit; }
+.workspace-header .tool-nav { gap: 6px; }
+.workspace-header .tool-nav a {
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #c1cecc;
+}
+.workspace-header .tool-nav a[aria-current="page"] {
+  border-color: #576468;
+  background: #334246;
+  color: #fff5da;
+}
+@media (max-width: 800px) {
+  .site-header.workspace-header { height: 48px; padding: 4px 12px; }
+}
