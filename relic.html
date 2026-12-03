@@ -59,25 +59,25 @@
               ><span>搜索词条</span
               ><input
                 type="search"
-                id="effect-query"
+                id="effect-query" disabled
                 placeholder="例如：回血、追踪者 大招、出击 火焰"
                 autocomplete="off"
             /></label>
             <div class="picker-filters">
               <label
                 ><span>效果类型</span
-                ><select id="effect-category">
+                ><select id="effect-category" disabled>
                   <option value="">全部类型</option>
                 </select></label
               ><label
                 ><span>角色</span
-                ><select id="effect-character">
+                ><select id="effect-character" disabled>
                   <option value="">全部角色</option>
                 </select></label
               ><button
                 type="button"
                 class="secondary"
-                id="reset-effect-filters"
+                id="reset-effect-filters" disabled
               >
                 清除筛选
               </button>
@@ -85,7 +85,7 @@
             <label class="toggle-field"
               ><input
                 type="checkbox"
-                id="include-unsupported"
+                id="include-unsupported" disabled
               />同时查看当前模板无法抽取的词条</label
             >
             <div
@@ -128,10 +128,10 @@
             ></div>
             <p id="form-error" role="alert"></p>
             <div class="form-actions">
-              <button class="secondary" type="button" id="randomize">
+              <button class="secondary" type="button" id="randomize" disabled>
                 填入示例</button
-              ><button class="secondary" type="reset">清空</button
-              ><button class="secondary" type="submit">重新检测</button>
+              ><button class="secondary" type="reset" disabled>清空</button
+              ><button class="secondary" type="submit" disabled>重新检测</button>
             </div>
           </form>
           <p class="status-message" id="action-status" role="status"></p>
