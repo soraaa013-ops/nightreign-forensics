@@ -444,7 +444,7 @@ export async function createAtlas({ data, zh, getState, change }) {
     change(next);
     const text = records.length
       ? `${message} · 剩余 ${records.length} 份`
-      : "没有匹配档案，请修改本次标记或撤销。";
+      : "没有匹配的地图。请修改或撤销这次标记。";
     $("atlas-status").textContent = text;
     if (records.length) {
       if (continueSelection && marked) {
@@ -549,7 +549,7 @@ export async function createAtlas({ data, zh, getState, change }) {
         if (floor.certain)
           row.append(el("p", zh(floor.values[0])), el("small", "当前候选一致"));
         else if (!floor.values.length)
-          row.append(el("p", "暂无匹配档案，请先调整筛选条件。"));
+          row.append(el("p", "没有匹配的地图，请调整筛选条件。"));
         else {
           const choices = el("details");
           choices.append(
@@ -595,7 +595,7 @@ export async function createAtlas({ data, zh, getState, change }) {
                 )
           )
             ? "你已确认"
-            : "候选档案一致",
+            : "这些地图的结果相同",
           "point-certainty",
         ),
       );
@@ -811,7 +811,7 @@ export async function createAtlas({ data, zh, getState, change }) {
       content.push(
         el(
           "p",
-          "没有匹配档案。请检查本次标记，也可以使用“撤销上一步”。",
+          "没有匹配的地图。请检查标记，或点“撤销上一步”。",
           "atlas-conflict",
         ),
       );

@@ -1,7 +1,7 @@
 import { toolUrl, replaceToolUrl } from "./workspace-url.js";
 const compareChinese = new Intl.Collator("zh-CN").compare;
 import { decodeMapRuntime } from "./map-runtime.js?v=special-sites-1";
-import { createAtlas } from "./map-atlas.js?v=workspace-1";
+import { createAtlas } from "./map-atlas.js?v=copy-1";
 import { recommendObservation } from "./map-filter.js";
 import {
   queryMaps,
@@ -63,7 +63,7 @@ function renderRecord(record) {
   );
   const head = node("div", "", "record-head");
   for (const [label, value] of [
-    ["档案编号", `#${record.id}`],
+    ["地图编号", `#${record.id}`],
     ["夜王 / 地形", `${zh(record.nightlord)} · ${zh(record.mapType)}`],
   ]) {
     const item = node("div");
@@ -320,7 +320,7 @@ function update(recordHistory = true) {
     [nightlord, mapType, spawn].filter((select) => select.value).length;
   $("#filter-total").textContent = conditionCount ? String(conditionCount) : "";
   $("#open-map-results").textContent =
-    candidates.length === 1 ? "已锁定档案" : "查看档案";
+    candidates.length === 1 ? "查看匹配地图" : "查看结果";
   $("#map-result-link").textContent =
     `剩余 ${candidates.length} 张地图 · 查看结果`;
   $("#map-feedback").textContent = hasConditions
@@ -342,7 +342,7 @@ function update(recordHistory = true) {
     ...availableCategories.map((value) => new Option(zh(value), value)),
   );
   clueCategory.value = previousCategory;
-  $("#settings-count").textContent = `${candidates.length} 份`;
+  $("#settings-count").textContent = `${candidates.length} 张`;
   $("#settings-results").textContent = `结果 ${candidates.length}`;
   renderChips();
   refreshLocations();
@@ -356,7 +356,7 @@ function update(recordHistory = true) {
   if (!candidates.length) {
     nextClue.textContent = "没有匹配地图";
     candidateSummary.textContent =
-      "点击“已选条件”中的 × 撤销不确定的条件。线索可能冲突，也可能未被当前档案记录。";
+      "没有地图符合全部条件。点“已选条件”里的 × 移除一项，再试一次。";
     resultPanel.hidden = true;
   } else if (candidates.length === 1) {
     nextClue.textContent = `已锁定地图布局 #${candidates[0].id}`;
@@ -372,7 +372,7 @@ function update(recordHistory = true) {
       : "继续添加你看到的线索";
     candidateSummary.textContent = recommendation
       ? `${recommendation.values.length} 种候选内容`
-      : `仍有 ${candidates.length} 份候选。`;
+      : `还有 ${candidates.length} 张地图符合条件。`;
     resultPanel.hidden = true;
   }
 }
@@ -566,8 +566,8 @@ async function init() {
     }
   } catch {
     $("#atlas-loading").hidden = false;
-    $("#atlas-loading").textContent = "地图档案加载失败，请重新加载。";
-    nextClue.textContent = "地图档案加载失败";
+    $("#atlas-loading").textContent = "地图数据加载失败，请重新加载。";
+    nextClue.textContent = "地图数据加载失败";
     candidateSummary.textContent = "请检查网络连接后点击“重新加载地图”。";
     $("#map-version").textContent = "地图数据未就绪";
     retry.hidden = false;

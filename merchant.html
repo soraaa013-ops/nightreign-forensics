@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>商人种子 · 黑夜君临</title>
+    <title>商店查询 · 黑夜君临</title>
     <meta
       name="description"
       content="根据已见商品筛选商人货物组合，查看普通商店、大商店和大空洞传奇商店的武器、战技与附加效果。"
@@ -16,17 +16,17 @@
       <a class="brand" href="index.html"
         ><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span
         ><span
-          ><strong>遗物警察局</strong><small>黑夜君临 · 玩家工具</small></span
+          ><strong>黑夜君临工具</strong></span
         ></a
       >
       <nav class="tool-nav" aria-label="工具导航">
-        <a href="index.html#checker">遗物检测</a><a href="map.html">地图档案</a
-        ><a href="merchant.html" aria-current="page">商人种子</a>
+        <a href="index.html#checker">遗物检测</a><a href="map.html">地图查询</a
+        ><a href="merchant.html" aria-current="page">商店查询</a>
       </nav>
     </header>
     <main class="merchant-main">
       <div class="merchant-heading">
-        <h1>商人种子</h1>
+        <h1>商店查询</h1>
         <strong id="merchant-count" role="status">正在载入</strong>
       </div>
       <div id="merchant-error" role="alert" hidden>
@@ -37,7 +37,7 @@
       <div class="merchant-workspace" id="merchant-workspace" hidden>
         <section class="merchant-evidence" aria-labelledby="evidence-title">
           <div class="merchant-section-heading">
-            <h2 id="evidence-title">已看到什么？</h2>
+            <h2 id="evidence-title">已看到的商品</h2>
             <button
               type="button"
               id="edit-merchant-evidence"
@@ -45,7 +45,7 @@
               aria-expanded="true"
               hidden
             >
-              修改线索
+              修改已选商品
             </button>
             <label class="mode-label"
               >出击<select id="merchant-mode">
@@ -135,7 +135,7 @@
       <details class="merchant-source">
         <summary>收录范围与来源</summary>
         <p>
-          收录随组合变化的武器、盾牌、法杖、圣印记、香药和露滴；不含每局固定的补给品与护符。价格和附加效果区分普通出击与深夜。商人货物组合独立于地图种子。传奇商店位于大空洞，第2天出现。
+          可查武器、盾牌、法杖、圣印记、香药和露滴。固定补给品和护符未列出。普通出击和深夜的价格、附加效果可能不同。地图布局不能决定商店卖什么。传奇商店在第 2 天出现在大空洞。
         </p>
         <p>
           商品事实与游戏中文名称来自

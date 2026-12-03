@@ -42,17 +42,17 @@ export function calculateExactRelicProbability(effectIds, template, gameData) {
 export function inspectRelic({ templateId, effectIds }, gameData) {
   const ruleset = gameData?.metadata?.label || "unknown";
   const template = gameData?.templates?.find((candidate) => candidate.id === Number(templateId));
-  if (!template) return result("unknown", "TEMPLATE_NOT_FOUND", "未找到遗物模板", "当前规则包中没有这个遗物模板。", { templateId, effectIds, ruleset });
+  if (!template) return result("unknown", "TEMPLATE_NOT_FOUND", "未找到遗物模板", "请重新选择遗物类型。", { templateId, effectIds, ruleset });
   if (!Array.isArray(effectIds) || effectIds.length !== template.slotCount || effectIds.some((id) => !Number.isInteger(Number(id)))) {
-    return result("incomplete", "EFFECT_COUNT_MISMATCH", "检材不完整", `该模板需要 ${template.slotCount} 条正面词条。`, { templateId: template.id, effectIds, ruleset });
+    return result("incomplete", "EFFECT_COUNT_MISMATCH", "词条未选齐", `该模板需要 ${template.slotCount} 条正面词条。`, { templateId: template.id, effectIds, ruleset });
   }
 
   const normalizedIds = effectIds.map(Number);
   const effects = gameData.effects;
   const missing = normalizedIds.filter((id) => !effects[id]);
-  if (missing.length) return result("unknown", "EFFECT_NOT_FOUND", "发现未收录词条", `规则包中找不到效果 ID：${missing.join("、")}。`, { templateId: template.id, effectIds: normalizedIds, ruleset });
+  if (missing.length) return result("unknown", "EFFECT_NOT_FOUND", "有词条未收录", `当前数据未收录以下词条编号：${missing.join("、")}。`, { templateId: template.id, effectIds: normalizedIds, ruleset });
   if (new Set(normalizedIds).size !== normalizedIds.length) {
-    return result("invalid", "DUPLICATE_EFFECT", "重复取样，无效", "同一个效果不能在一件遗物上重复出现。", { templateId: template.id, effectIds: normalizedIds, ruleset });
+    return result("invalid", "DUPLICATE_EFFECT", "词条重复", "同一个效果不能在一件遗物上重复出现。", { templateId: template.id, effectIds: normalizedIds, ruleset });
   }
 
   const families = new Map();
@@ -61,7 +61,7 @@ export function inspectRelic({ templateId, effectIds }, gameData) {
     if (!familyId) continue;
     if (families.has(familyId)) {
       const first = effects[families.get(familyId)].name;
-      return result("invalid", "DUPLICATE_EFFECT_FAMILY", "同族词条冲突", `“${first}”与“${effects[id].name}”属于同一互斥组 #${familyId}，不能共存。`, { templateId: template.id, effectIds: normalizedIds, ruleset });
+      return result("invalid", "DUPLICATE_EFFECT_FAMILY", "两个词条不能同时出现", `“${first}”与“${effects[id].name}”不能出现在同一件遗物上。`, { templateId: template.id, effectIds: normalizedIds, ruleset });
     }
     families.set(familyId, id);
   }
@@ -69,16 +69,16 @@ export function inspectRelic({ templateId, effectIds }, gameData) {
   const poolSets = template.effectPools.map((poolId) => new Set((gameData.pools[poolId] || []).map(({ effectId }) => effectId)));
   const hiddenOrder = permutations(normalizedIds).find((candidate) => candidate.every((id, index) => poolSets[index]?.has(id)));
   if (!hiddenOrder) {
-    return result("invalid", "EFFECT_NOT_IN_TEMPLATE_POOL", "该模板抽不出来", "这些词条无法同时匹配该遗物模板的三个隐藏抽取槽位。", { templateId: template.id, effectIds: normalizedIds, ruleset });
+    return result("invalid", "EFFECT_NOT_IN_TEMPLATE_POOL", "这类遗物无法获得该组合", "这三条词条无法同时出现在所选类型的遗物上。", { templateId: template.id, effectIds: normalizedIds, ruleset });
   }
 
   const orderedEffectIds = canonicalOrder(normalizedIds, effects);
   const probability = calculateExactRelicProbability(normalizedIds, template, gameData);
   const context = { templateId: template.id, effectIds: normalizedIds, hiddenEffectIds: hiddenOrder, orderedEffectIds, probability, ruleset };
   if (orderedEffectIds.some((id, index) => id !== normalizedIds[index])) {
-    return result("reorder", "DISPLAY_ORDER_MISMATCH", "组合合法，显示顺序需调整", "词条能由该模板正常生成；游戏中的标准显示顺序如下。", context);
+    return result("reorder", "DISPLAY_ORDER_MISMATCH", "可以获得，词条顺序需调整", "游戏中这三条词条按以下顺序显示。", context);
   }
-  return result("valid", "VERIFIED", "鉴定通过，准予放行", "词条池、隐藏槽位与互斥组检查均通过。", context);
+  return result("valid", "VERIFIED", "可以获得这组词条", "所选词条可以同时出现在这类遗物上。", context);
 }
 
 export function listTemplateEffects(template, gameData) {

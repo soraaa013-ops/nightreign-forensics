@@ -1,5 +1,5 @@
 import { toolUrl, replaceToolUrl } from "./workspace-url.js";
-import { inspectRelic, listTemplateEffects } from "./check.js";
+import { inspectRelic, listTemplateEffects } from "./check.js?v=copy-1";
 import { readDraft, writeDraft } from "./draft.js";
 import { loadJson, localizeRelics } from "./locale.js";
 import { searchEffects, effectCategories } from "./search.js?v=merchant-1";
@@ -184,7 +184,7 @@ function renderResults() {
       const notes = [];
       if (!available.has(effect.id)) notes.push("当前模板无法抽取");
       if (selected.some((id, i) => i !== activeSlot && id === effect.id))
-        notes.push("已选过，重复会判为无效");
+        notes.push("已选择，不能重复");
       else if (
         effect.familyId &&
         selected.some(
@@ -215,13 +215,12 @@ function renderResults() {
 function waiting() {
   lastResult = null;
   report.className = "report";
-  $("#report-stamp").textContent = "待检";
+  $("#report-stamp").textContent = "未选齐";
   $("#report-title").textContent =
     `已选 ${selected.filter(Boolean).length} / 3 条`;
   $("#report-summary").textContent = "请选择三条词条。";
   $("#report-order").hidden = true;
   $("#report-probability").hidden = true;
-  $("#report-code").textContent = "等待选择";
   copyButton.disabled = true;
   $("#apply-order").hidden = true;
 }
@@ -229,10 +228,10 @@ function render(result) {
   lastResult = result;
   report.className = `report ${result.status}`;
   $("#report-stamp").textContent = {
-    valid: "合法",
+    valid: "可获得",
     invalid: "无效",
-    reorder: "调序",
-    unknown: "待核",
+    reorder: "顺序有误",
+    unknown: "未知",
     incomplete: "未选齐",
   }[result.status];
   $("#report-title").textContent = result.title;
@@ -240,20 +239,13 @@ function render(result) {
   const p = $("#report-probability");
   p.hidden = !(result.probability > 0);
   if (!p.hidden)
-    p.textContent = `精确出货概率约 ${(result.probability * 100).toPrecision(4)}%（约 ${Math.round(1 / result.probability).toLocaleString("zh-CN")} 次中出现 1 次）`;
+    p.textContent = `获得概率约 ${(result.probability * 100).toPrecision(4)}%（约 ${Math.round(1 / result.probability).toLocaleString("zh-CN")} 次中出现 1 次）`;
   $("#report-order").replaceChildren(
     ...(result.orderedEffectIds || []).map((id) =>
       node("li", gameData.effects[id].name),
     ),
   );
   $("#report-order").hidden = !result.orderedEffectIds?.length;
-  $("#report-code").textContent = {
-    valid: "核验通过",
-    invalid: "未通过核验",
-    reorder: "可一键调整顺序",
-    unknown: "需要核对",
-    incomplete: "尚未选齐",
-  }[result.status];
   $("#apply-order").hidden = result.status !== "reorder";
   copyButton.disabled = !["valid", "reorder", "invalid"].includes(
     result.status,
@@ -381,7 +373,7 @@ $("#randomize").addEventListener("click", () => {
         gameData.effects[b].overrideBaseEffectId || a - b,
   );
   changed();
-  feedback.textContent = "已填入合法示例。示例不模拟游戏抽取权重。";
+  feedback.textContent = "已填入一组可获得的词条。示例不按游戏概率抽取。";
 });
 copyButton.addEventListener("click", async () => {
   const url = location.href;
@@ -491,7 +483,7 @@ async function init() {
     $("#ruleset-version").textContent = "加载失败";
     render({
       status: "unknown",
-      title: "规则档案未能载入",
+      title: "遗物数据加载失败",
       summary: "请检查网络连接后点击“重新加载规则”。",
     });
     $("#retry").hidden = false;

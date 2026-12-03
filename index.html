@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="黑夜君临工具：查询地图档案、商人货物，检测遗物词条与概率。"
+      content="查询黑夜君临的地图和商店货物，检查遗物词条组合，计算获得概率。"
     />
     <meta name="theme-color" content="#192226" />
-    <title>遗物警察局｜黑夜君临工具</title>
+    <title>遗物检测｜黑夜君临工具</title>
     <link rel="stylesheet" href="styles.css?v=workspace-1" />
     <link rel="stylesheet" href="merchant.css?v=quality-2" />
   </head>
@@ -27,8 +27,8 @@
         <strong>黑夜君临工具</strong>
       </a>
       <nav class="tool-nav" aria-label="切换工具">
-        <a href="map.html" data-switch="map">地图档案馆</a>
-        <a href="./" data-switch="relic" aria-current="page">遗物警察局</a>
+        <a href="map.html" data-switch="map">地图查询</a>
+        <a href="./" data-switch="relic" aria-current="page">遗物检测</a>
       </nav>
     </header>
 
@@ -142,16 +142,15 @@
             aria-live="polite"
             aria-labelledby="report-title"
           >
-            <div class="report-stamp" id="report-stamp">待检</div>
+            <div class="report-stamp" id="report-stamp">未选齐</div>
             <div class="report-copy">
               <p class="kicker">检测报告</p>
-              <h3 id="report-title">等待检材</h3>
+              <h3 id="report-title">已选 0 / 3 条</h3>
               <p id="report-summary">请选择三条词条。</p>
               <p class="report-probability" id="report-probability" hidden></p>
               <ol id="report-order" hidden></ol>
               <p class="report-meta">
-                规则集：<span id="ruleset-version">载入中</span> ·
-                <span id="report-code">等待检材</span>
+                数据版本：<span id="ruleset-version">载入中</span>
               </p>
             </div>
           </section>
@@ -162,7 +161,7 @@
       </section>
       <details class="data-notes">
         <summary>数据范围与检测规则</summary>
-        <p>深夜诅咒配对暂未开放。当前数据版本见报告。</p>
+        <p>目前只能检查正面词条。</p>
       </details>
       <a
         id="relic-result-link"
@@ -172,10 +171,10 @@
       >
     </main>
     <footer>
-      <span>遗物警察局 · 非官方玩家工具</span><span>谨慎截图，理性出警。</span>
+      <span>黑夜君临非官方玩家工具</span>
     </footer>
     </div>
-    <script data-workspace-module type="module" src="src/app.js?v=workspace-1"></script>
+    <script data-workspace-module type="module" src="src/app.js?v=copy-1"></script>
     <script type="module" src="src/workspace.js?v=1"></script>
   </body>
 </html>

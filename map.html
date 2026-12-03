@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="地图档案馆：通过观察信息反查黑夜君临地图布局。"
+      content="根据夜王、地形和已见地点查找本局地图。"
     />
     <meta name="theme-color" content="#192226" />
     <link rel="modulepreload" href="src/map-tiles.js?v=perf-1" />
     <script data-workspace-module type="module" src="src/map-preload.js?v=workspace-1"></script>
-    <title>地图档案馆｜黑夜君临工具</title>
+    <title>地图查询｜黑夜君临工具</title>
     <link rel="stylesheet" href="styles.css?v=workspace-1" />
     <link rel="stylesheet" href="merchant.css?v=quality-2" />
   </head>
@@ -29,22 +29,22 @@
         <strong>黑夜君临工具</strong>
       </a>
       <nav class="tool-nav" aria-label="切换工具">
-        <a href="map.html" data-switch="map" aria-current="page">地图档案馆</a>
-        <a href="./" data-switch="relic">遗物警察局</a>
+        <a href="map.html" data-switch="map" aria-current="page">地图查询</a>
+        <a href="./" data-switch="relic">遗物检测</a>
       </nav>
     </header>
     <main class="tool-main map-main">
       <section class="atlas" aria-label="交互地图">
         <div class="atlas-toolbar">
           <div>
-            <h1>地图档案馆</h1>
+            <h1>地图查询</h1>
             <span id="atlas-count" role="status">正在载入</span>
           </div>
           <div class="map-top-actions">
-            <button id="open-merchant" type="button" disabled aria-controls="merchant-panel" aria-expanded="false">商人种子</button>
+            <button id="open-merchant" type="button" disabled aria-controls="merchant-panel" aria-expanded="false">商店查询</button>
             <button id="open-map-settings" type="button" disabled>
               筛选<span id="filter-total"></span></button
-            ><button id="open-map-results" type="button" disabled>查看档案</button>
+            ><button id="open-map-results" type="button" disabled>查看结果</button>
           </div>
         </div>
         <section class="encounters" hidden aria-label="本局战斗">
@@ -261,7 +261,7 @@
       >
         <div class="drawer-heading">
           <div>
-            <h2 id="results-title">候选档案</h2>
+            <h2 id="results-title">匹配地图</h2>
           </div>
           <button type="button" id="results-filters">调整筛选</button>
           <button type="button" data-close-drawer="map-results-dialog">
@@ -271,14 +271,14 @@
         <aside id="map-output" class="map-output" aria-label="地图筛选结果">
           <section class="candidate-panel" aria-live="polite">
             <div class="candidate-count">
-              <strong id="candidate-count">—</strong><span>份候选档案</span>
+              <strong id="candidate-count">—</strong><span>张匹配地图</span>
             </div>
             <div>
-              <p class="kicker">下一条线索</p>
+              <p class="kicker">建议查看的地点</p>
               <h3 id="next-clue">等待基础信息</h3>
               <p id="candidate-summary">正在载入…</p>
               <button class="clue-action" id="use-clue" type="button" hidden>
-                记录这处线索
+                标记这个地点
               </button>
             </div>
           </section>
@@ -289,11 +289,11 @@
           </details>
         </aside>
       </dialog>
-      <a id="map-result-link" href="#map-output" hidden>查看档案</a>
+      <a id="map-result-link" href="#map-output" hidden>查看结果</a>
     </main>
     <button class="retry" id="map-retry" hidden>重新加载地图</button>
     <footer>
-      <span>遗物警察局 · 地图档案科</span
+      <span>黑夜君临非官方玩家工具</span
       ><span>本体与见弃空洞者 · 520 份布局。</span>
     </footer>
     <dialog
@@ -302,7 +302,7 @@
       aria-labelledby="merchant-panel-title"
     >
       <div class="merchant-panel-bar">
-        <h2 id="merchant-panel-title">商人种子</h2>
+        <h2 id="merchant-panel-title">商店查询</h2>
         <button id="close-merchant" type="button" aria-label="关闭商人面板">
           收起
         </button>
@@ -310,8 +310,8 @@
       <div id="merchant-panel-body"><p role="status">正在载入商品</p></div>
     </dialog>
     </div>
-    <script data-workspace-module type="module" src="src/map-merchant.js?v=workspace-1"></script>
-    <script data-workspace-module type="module" src="src/map.js?v=workspace-1"></script>
+    <script data-workspace-module type="module" src="src/map-merchant.js?v=copy-1"></script>
+    <script data-workspace-module type="module" src="src/map.js?v=copy-1"></script>
     <script type="module" src="src/workspace.js?v=1"></script>
   </body>
 </html>

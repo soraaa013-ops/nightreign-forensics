@@ -47,7 +47,7 @@ with sync_playwright() as p:
  for name in names[:3]:
   page.locator('.effect-option').filter(has=page.get_by_text(name,exact=True)).click()
   expect(page.locator('#effect-query')).to_have_value('追踪者');expect(page.locator('#effect-character')).to_have_value('追踪者')
- expect(page.locator('#report-stamp')).not_to_have_text('待检');expect(page.locator('.slot-tab')).to_have_count(3)
+ expect(page.locator('#report-stamp')).not_to_have_text('未选齐');expect(page.locator('.slot-tab')).to_have_count(3)
  assert page.locator('.effect-option:not([disabled])').count()==0
  assert page.locator('.choose-effect').all_text_contents()==names[:3]
  page.locator('#undo-relic').click();expect(page.locator('#report-title')).to_have_text('已选 2 / 3 条')

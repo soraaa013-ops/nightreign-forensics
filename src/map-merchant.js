@@ -16,7 +16,7 @@ function panelState(open) {
 async function populate() {
   body.setAttribute("aria-busy", "true");
   try {
-    const response = await fetch("merchant.html?v=quality-2");
+    const response = await fetch("merchant.html?v=copy-1");
     if (!response.ok) throw Error("template");
     const documentFragment = new DOMParser().parseFromString(
       await response.text(),

@@ -18,7 +18,7 @@ with sync_playwright() as playwright:
         relic_url = page.url
         page.locator("#effect-query").fill("回血")
 
-        page.get_by_role("navigation").get_by_role("link", name="地图档案馆").click()
+        page.get_by_role("navigation").get_by_role("link", name="地图查询").click()
         expect(page.locator("#atlas-count")).to_contain_text("520")
         page.locator("#open-map-settings").click()
         page.locator("#nightlord").select_option("Gladius")
@@ -31,7 +31,7 @@ with sync_playwright() as playwright:
         expect(page.locator("#merchant-count")).to_contain_text("候选")
         page.locator("#close-merchant").click()
 
-        page.get_by_role("navigation").get_by_role("link", name="遗物警察局").click()
+        page.get_by_role("navigation").get_by_role("link", name="遗物检测").click()
         expect(page.locator("#effect-query")).to_have_value("回血")
         expect(page.locator("#report")).to_have_class("report valid")
         assert page.url == relic_url
@@ -53,14 +53,14 @@ with sync_playwright() as playwright:
     expect(page.locator("#report")).to_have_class("report valid")
     report_url = page.url
     with page.expect_request("**/map-runtime.json*"):
-        page.get_by_role("link", name="地图档案馆").click()
+        page.get_by_role("link", name="地图查询").click()
     expect(page.locator(".map-main")).to_be_visible()
     page.locator(".map-page [data-switch=relic]").last.click()
     assert delayed
     delayed[0].continue_()
     expect(page.locator("#candidate-count")).to_have_text("520")
     assert page.url == report_url
-    page.get_by_role("link", name="地图档案馆").click()
+    page.get_by_role("link", name="地图查询").click()
     expect(page.locator(".atlas-point").first).to_be_visible()
     page.close()
     browser.close()
