@@ -54,6 +54,7 @@ export async function createAtlas({ data, zh, getState, change }) {
   const preferences = readDraft("nightreign-atlas-view-v1") || {};
   const autozoomControl = $("atlas-autozoom");
   autozoomControl.checked = preferences.autozoom !== false;
+  autozoomControl.disabled = false;
   const cameraHistory = [],
     focused = new Set();
   const savePreferences = () => {
@@ -242,7 +243,6 @@ export async function createAtlas({ data, zh, getState, change }) {
     $("atlas-scale").hidden = !namesToggle.hidden;
     const bounds = viewport.getBoundingClientRect();
     const obstacles = [
-      document.querySelector(".atlas-controls"),
       $("atlas-layer-name"),
       $("atlas-depth"),
       $("atlas-back"),

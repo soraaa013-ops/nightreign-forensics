@@ -36,7 +36,7 @@
     <link rel="modulepreload" href="src/map-tiles.js?v=startup-2" />
     <script data-workspace-module type="module" src="src/map-preload.js?v=startup-2"></script>
     <title>地图查询｜黑夜君临工具</title>
-    <link rel="stylesheet" href="styles.css?v=release-links-1" />
+    <link rel="stylesheet" href="styles.css?v=inline-zoom" />
     <link rel="stylesheet" href="merchant.css?v=quality-2" />
   </head>
   <body class="map-page">
@@ -58,8 +58,8 @@
         <a href="relic.html" data-switch="relic">遗物检测</a>
       </nav>
       <div class="release-downloads" role="group" aria-label="下载黑夜君临工具">
-        <a href="https://github.com/soraaa013-ops/nightreign-forensics/releases/download/desktop-v0.1.2/nightreign-windows-x64.zip">下载 Windows 客户端</a>
-        <a href="https://github.com/soraaa013-ops/nightreign-forensics/releases/download/desktop-v0.1.2/nightreign-offline.zip">下载离线网页</a>
+        <a href="https://github.com/soraaa013-ops/nightreign-forensics/releases/download/desktop-v0.1.3/nightreign-windows-x64.zip">下载 Windows 客户端</a>
+        <a href="https://github.com/soraaa013-ops/nightreign-forensics/releases/download/desktop-v0.1.3/nightreign-offline.zip">下载离线网页</a>
       </div>
     </header>
     <main class="tool-main map-main">
@@ -85,17 +85,20 @@
             <span class="circle-key">①② 最终圈心</span>
           </div>
         </section>
+        <div class="atlas-controls" role="group" aria-label="地图缩放">
+          <button type="button" id="atlas-in" aria-label="放大地图">＋</button>
+          <button type="button" id="atlas-out" aria-label="缩小地图">−</button>
+          <button type="button" id="atlas-fit">全图</button>
+          <label class="atlas-setting-check">
+            <input id="atlas-autozoom" type="checkbox" checked disabled>
+            点击密集处放大
+          </label>
+        </div>
         <div class="atlas-body">
           <details id="atlas-layer-menu">
             <summary id="atlas-layer-name">据点</summary>
             <div id="atlas-layers" role="group" aria-label="显示哪类点位"></div>
           </details>
-          <div class="atlas-controls">
-            <button type="button" id="atlas-in" aria-label="放大地图">＋</button
-            ><button type="button" id="atlas-out" aria-label="缩小地图">
-              −</button
-            ><button type="button" id="atlas-fit">全图</button>
-          </div>
           <button type="button" id="atlas-back" class="atlas-back" hidden>
             返回放大前
           </button>
@@ -139,28 +142,10 @@
           <h2 id="settings-title">
             筛选 <small id="settings-count" role="status"></small>
           </h2>
-          <div class="settings-tabs" role="group" aria-label="设置分类">
-            <button
-              type="button"
-              id="settings-filter-tab"
-              aria-pressed="true"
-              aria-controls="settings-filter-pane"
-            >
-              条件
-            </button>
-            <button
-              type="button"
-              id="settings-display-tab"
-              aria-pressed="false"
-              aria-controls="settings-display-pane"
-            >
-              显示
-            </button>
-          </div>
           <button type="button" data-close-drawer="map-settings">完成</button>
         </div>
         <div class="settings-scroll">
-          <section id="settings-filter-pane" aria-label="筛选条件">
+          <section aria-label="筛选条件">
             <div id="atlas-facets"></div>
             <section
               class="map-workbench"
@@ -254,18 +239,6 @@
               </div>
             </section>
           </section>
-          <section id="settings-display-pane" aria-label="地图显示" hidden>
-            <details class="map-guide" id="atlas-display-settings" open>
-              <summary class="sr-only">地图显示</summary>
-              <label class="atlas-setting-check"
-                ><input
-                  id="atlas-autozoom"
-                  type="checkbox"
-                  checked
-                />点击密集处放大</label
-              >
-            </details>
-          </section>
         </div>
         <div class="form-actions settings-actions">
           <button class="secondary" type="button" id="undo-map" disabled>
@@ -340,7 +313,7 @@
     </dialog>
     </div>
     <script data-workspace-module type="module" src="src/map-merchant.js?v=shop-preload-1"></script>
-    <script data-workspace-module type="module" src="src/map.js?v=shop-preload-1"></script>
+    <script data-workspace-module type="module" src="src/map.js?v=inline-zoom"></script>
     <script type="module" src="src/workspace.js?v=startup-2"></script>
   </body>
 </html>

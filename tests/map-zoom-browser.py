@@ -15,9 +15,6 @@ def disjoint(page):
  for i,a in enumerate(rects):
   for b in rects[i+1:]:assert a['x']+a['w']<=b['x']+.2 or b['x']+b['w']<=a['x']+.2 or a['y']+a['h']<=b['y']+.2 or b['y']+b['h']<=a['y']+.2,(a,b)
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-def settings(page):
- page.locator('#open-map-settings').click();page.locator('#settings-display-tab').click();page.locator('#atlas-display-settings').evaluate('(el)=>el.open=true')
-def back(page):page.locator('[data-close-drawer="map-settings"]').click()
 with sync_playwright() as p:
  browser=getattr(p,os.environ.get('TEST_BROWSER','chromium')).launch();page=browser.new_page(viewport={'width':390,'height':844},has_touch=True);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  for width,height in [(320,568),(390,844),(844,390),(768,1024),(1440,900)]:
@@ -39,9 +36,12 @@ with sync_playwright() as p:
  tap(page,target);expect(page.locator('#atlas-editor')).to_be_visible();page.locator('#atlas-editor').get_by_role('button',name='关闭',exact=True).click()
  page.locator('#atlas-back').click();assert page.locator('#atlas-viewport').get_attribute('data-zoom')=='1';expect(page.locator('#atlas-back')).to_be_hidden()
  page.locator('[data-point="Castle - Castle"]').focus();page.keyboard.press('Enter');expect(page.locator('#atlas-editor')).to_be_visible();assert page.locator('#atlas-viewport').get_attribute('data-zoom')=='1';page.locator('#atlas-editor').get_by_role('button',name='关闭',exact=True).click()
- settings(page);page.locator('#atlas-autozoom').uncheck();back(page);disjoint(page)
+ autozoom=page.get_by_role('checkbox',name='点击密集处放大')
+ expect(autozoom).to_be_in_viewport(ratio=1)
+ assert autozoom.bounding_box()['y']+autozoom.bounding_box()['height'] <= page.locator('#atlas-viewport').bounding_box()['y']
+ autozoom.uncheck();disjoint(page)
  tap(page,page.locator('[data-point="Castle - Castle"]'));expect(page.locator('#atlas-editor')).to_be_visible();assert page.locator('#atlas-viewport').get_attribute('data-zoom')=='1';page.locator('#atlas-editor').get_by_role('button',name='关闭',exact=True).click()
- page.reload();expect(page.locator('#atlas-loading')).to_be_hidden();settings(page);assert not page.locator('#atlas-autozoom').is_checked();back(page);expect(page.locator('.atlas-map-label')).to_have_count(0)
+ page.reload();expect(page.locator('#atlas-loading')).to_be_hidden();expect(autozoom).to_be_enabled();expect(autozoom).not_to_be_checked();expect(page.locator('.atlas-map-label')).to_have_count(0)
  print('PASS dense-area auto focus, second-tap access, back, explicit display settings and persistence',flush=True)
  # A determined point still opens its description directly, even when zooming for context.
  sample=json.loads((ROOT/'data/map-data.json').read_text())['records'][0]

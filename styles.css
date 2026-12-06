@@ -1249,16 +1249,13 @@ footer {
   font-weight: 700;
 }
 .atlas-controls {
-  position: absolute;
-  right: 16px;
-  top: 14px;
-  z-index: 6;
-  display: grid;
-  gap: 1px;
-  border: 1px solid #667a79;
-  border-radius: 9px;
-  overflow: hidden;
-  box-shadow: 0 2px 12px #0003;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 0 clamp(8px, 2vw, 24px);
+  background: #203237;
+  border-bottom: 1px solid #3b4648;
 }
 .atlas-controls button,
 .map-undo {
@@ -1684,10 +1681,6 @@ footer {
     top: 12px;
     left: 12px;
   }
-  .atlas-controls {
-    top: 12px;
-    right: 12px;
-  }
   .map-undo {
     left: 12px;
     bottom: 12px;
@@ -1886,20 +1879,21 @@ footer {
   white-space: nowrap;
 }
 .atlas-setting-check {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 14px;
+  gap: 6px;
+  padding: 0 8px;
   min-height: 44px;
+  font-size: 13px;
+  color: #edf0e8;
+  cursor: pointer;
 }
 .map-page .atlas-setting-check input {
-  width: 20px;
-  min-height: 20px;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
   margin: 0;
-}
-#atlas-display-settings select {
-  margin-top: 6px;
-  width: 100%;
+  accent-color: #a6d3c0;
 }
 .tower-floor {
   padding: 10px 0;
@@ -1981,25 +1975,6 @@ footer {
 #settings-count {
   font: 12px sans-serif;
   color: #526569;
-}
-.settings-tabs {
-  display: flex;
-  flex: none;
-  gap: 4px;
-  padding: 0 12px 6px;
-  border-bottom: 1px solid #cbd0c7;
-}
-#map-settings .settings-tabs button {
-  min-height: 36px;
-  padding: 4px 18px;
-  border: 0;
-  background: transparent;
-  font-size: 13px;
-}
-#map-settings .settings-tabs [aria-pressed="true"] {
-  background: #e8e6dc;
-  color: #244e4e;
-  font-weight: 700;
 }
 .settings-scroll {
   flex: 1;
@@ -2113,15 +2088,6 @@ footer {
   min-height: 36px;
   font-size: 11px;
 }
-#map-settings #atlas-display-settings {
-  border: 0;
-}
-#map-settings .atlas-setting-check input {
-  width: 20px;
-  min-height: 20px;
-}
-#settings-filter-pane[hidden],
-#settings-display-pane[hidden],
 #base-filters[hidden] {
   display: none;
 }
@@ -2139,26 +2105,11 @@ footer {
 #map-settings .drawer-heading {
   gap: 6px;
 }
-#map-settings .settings-tabs {
-  padding: 0;
-  border: 0;
-  margin-left: auto;
-  gap: 2px;
-}
-#map-settings .settings-tabs button {
-  padding: 4px 8px;
-}
 #map-settings #text-search > summary {
   display: none;
 }
 #map-settings .quick-searches {
   margin: 3px 0;
-}
-#map-settings.display-only {
-  height: auto;
-}
-#map-settings .settings-actions[hidden] {
-  display: none;
 }
 .point-reference {
   margin-top: 12px;

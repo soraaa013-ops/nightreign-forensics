@@ -1,7 +1,7 @@
 import { toolUrl, replaceToolUrl } from "./workspace-url.js?v=startup-2";
 const compareChinese = new Intl.Collator("zh-CN").compare;
 import { decodeMapRuntime } from "./map-runtime.js?v=startup-2";
-import { createAtlas } from "./map-atlas.js?v=startup-2";
+import { createAtlas } from "./map-atlas.js?v=inline-zoom";
 import { recommendObservation } from "./map-filter.js";
 import {
   queryMaps,
@@ -607,28 +607,8 @@ for (const dialog of document.querySelectorAll(".map-drawer"))
     }
   });
 
-function showSettingsPane(display) {
-  document
-    .getElementById("map-settings")
-    .classList.toggle("display-only", display);
-  document.querySelector(".settings-actions").hidden = display;
-  document.getElementById("settings-filter-pane").hidden = display;
-  document.getElementById("settings-display-pane").hidden = !display;
-  document
-    .getElementById("settings-filter-tab")
-    .setAttribute("aria-pressed", String(!display));
-  document
-    .getElementById("settings-display-tab")
-    .setAttribute("aria-pressed", String(display));
-  document.querySelector(".settings-scroll").scrollTop = 0;
-}
-document.getElementById("settings-filter-tab").onclick = () =>
-  showSettingsPane(false);
-document.getElementById("settings-display-tab").onclick = () =>
-  showSettingsPane(true);
-document
-  .getElementById("open-map-settings")
-  .addEventListener("click", () => showSettingsPane(false));
+const resetFilterScroll = () => { document.querySelector(".settings-scroll").scrollTop = 0; };
+document.getElementById("open-map-settings").addEventListener("click", resetFilterScroll);
 document.getElementById("settings-results").onclick = () => {
   document.getElementById("map-settings").close();
   document.getElementById("map-results-dialog").showModal();
@@ -654,6 +634,6 @@ if (window.visualViewport) {
 
 document.getElementById("results-filters").onclick = () => {
   document.getElementById("map-results-dialog").close();
-  showSettingsPane(false);
+  resetFilterScroll();
   document.getElementById("map-settings").showModal();
 };
