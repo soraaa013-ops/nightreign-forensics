@@ -1,5 +1,7 @@
 # 黑夜君临工具
 
+[下载离线网页和 Windows 地图助手](https://soraaa013-ops.github.io/nightreign-forensics/download.html) · [Windows 使用与验收](desktop/HANDOFF.md)
+
 《艾尔登法环：黑夜君临》非官方玩家工具。目前提供遗物三词条合法性检测、精确出货概率、本体与扩展地图布局反查，以及商人货物组合检索。
 
 遗物规则包由社区公开解包快照自动生成，会检查模板隐藏槽位、词条池、权重、互斥 family 和显示顺序。当前快照标记为 `1.0.3 + DLC`，仍需用用户自己的 Windows 最新导出做最终版本复核。深夜诅咒配对尚未开放。
