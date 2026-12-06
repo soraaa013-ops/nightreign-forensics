@@ -26,4 +26,13 @@ jobs:
           if ($LASTEXITCODE) { throw "Download failed" }
           Expand-Archive client.zip client
           & .\client\runtime\python.exe -B .\client\windows-smoke.py
-          exit $LASTEXITCODE
+          if ($LASTEXITCODE) {
+            $app = Get-ChildItem client -Filter '*reign*.exe' | Select-Object -First 1
+            $process = Start-Process $app.FullName -WorkingDirectory $app.DirectoryName -PassThru
+            Start-Sleep 3
+            if ($process.HasExited) { Write-Host "GUI exit code $($process.ExitCode)" } else { $process.Kill() }
+            Get-WinEvent -FilterHashtable @{LogName='Application';StartTime=(Get-Date).AddMinutes(-3)} -ErrorAction SilentlyContinue |
+              Where-Object ProviderName -in 'Application Error','.NET Runtime','Windows Error Reporting' |
+              Select-Object -First 6 -ExpandProperty Message
+            exit 1
+          }
