@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -55,7 +56,9 @@ def build(output, cache, stage):
         shutil.copytree(ROOT / name, web / name)
     for name in ("index.html", "relic.html"):
         page = web / name
-        page.write_text(page.read_text(encoding="utf-8").replace('        <a href="download.html">下载</a>\n',''), encoding="utf-8")
+        html = re.sub(r'      <div class="release-downloads"[^>]*>.*?</div>\n', '',
+                      page.read_text(encoding="utf-8"), flags=re.S)
+        page.write_text(html, encoding="utf-8")
     (web / "data").mkdir()
     for name in ("map-geometry","map-dlc-geometry","map-runtime-v2","merchants","game-data","zh-CN"):
         shutil.copy2(ROOT / f"data/{name}.json", web / "data")

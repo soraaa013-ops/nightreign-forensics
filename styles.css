@@ -2402,3 +2402,36 @@ footer {
 @media (max-width: 800px) {
   .site-header.workspace-header { height: 48px; padding: 4px 12px; }
 }
+
+.workspace-header .release-downloads {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.release-downloads a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid #687773;
+  border-radius: 5px;
+  color: #eef2ec;
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.release-downloads a:hover, .release-downloads a:focus-visible {
+  background: #354641;
+}
+@media (max-width: 620px) {
+  .site-header.workspace-header:has(.release-downloads) {
+    height: 84px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 8px;
+  }
+  .workspace-header .release-downloads { grid-column: 1 / -1; }
+  .map-page .workspace-header:has(.release-downloads) ~ .map-main .atlas {
+    height: calc(100svh - 84px);
+  }
+}
