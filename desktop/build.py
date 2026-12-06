@@ -62,10 +62,10 @@ def build(output, cache, stage):
     make_file_web(web)
     shutil.copy2(ROOT / "desktop/open-local.py", stage)
     shutil.copy2(ROOT / "desktop/HANDOFF.md", stage)
-    common = ["mcs", "-target:winexe", "-optimize+", "-r:System.Drawing", "-r:System.Windows.Forms"]
+    common = ["mcs", "-sdk:4.7.2", "-warnaserror:8001", "-target:winexe", "-optimize+", "-r:System.Drawing", "-r:System.Windows.Forms"]
     subprocess.run(common + [f"-out:{stage}/Offline.exe", "desktop/Offline.cs", "desktop/LocalWeb.cs"], cwd=ROOT, check=True)
     build_archive(stage, output / "nightreign-offline.zip")
-    subprocess.run(common + ["-platform:x64", "-r:System.Web.Extensions", f"-out:{stage}/Nightreign.exe",
+    subprocess.run(common + ["-platform:anycpu", "-r:System.Web.Extensions", f"-out:{stage}/NightreignMap.exe",
                              "desktop/Client.cs", "desktop/Capture.cs", "desktop/LocalWeb.cs"], cwd=ROOT, check=True)
     runtime(cache, stage / "runtime")
     shutil.copy2(ROOT / "desktop/windows-smoke.py", stage)

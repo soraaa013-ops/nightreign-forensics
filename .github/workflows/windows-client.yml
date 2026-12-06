@@ -7,7 +7,7 @@ on:
       tag:
         description: Release tag
         required: true
-        default: desktop-v0.1.0
+        default: desktop-v0.1.1
 permissions:
   contents: read
 jobs:

@@ -1,6 +1,6 @@
 # 黑夜君临工具 · Windows 交接
 
-版本为 desktop-v0.1.0。桌面识别是首个测试版。Windows 实机验收请按下面的顺序操作。[下载两个 ZIP](https://github.com/soraaa013-ops/nightreign-forensics/releases/tag/desktop-v0.1.0)
+版本为 desktop-v0.1.1。桌面识别是首个测试版。Windows 实机验收请按下面的顺序操作。[下载两个 ZIP](https://github.com/soraaa013-ops/nightreign-forensics/releases/tag/desktop-v0.1.1)
 
 ## 断网打开网页
 
@@ -13,7 +13,7 @@
 ## 游戏内使用
 
 1. 在 Windows 10 2004 或更高版本、Windows 11 的 x64 电脑上，完整解压 `nightreign-windows-x64.zip`。保留 `engine`、`runtime`、`web` 与两个 EXE 的相对位置。程序使用系统的 .NET Framework 4.x，包内已带识别运行时。Windows N 版需有系统媒体功能包。
-2. 运行 **Nightreign.exe**。想先核对一张地图时，点「测试截图」选择 PNG、JPG 或 BMP。预览会显示识别出的中文标记和候选数。
+2. 运行 **NightreignMap.exe**。想先核对一张地图时，点「测试截图」选择 PNG、JPG 或 BMP。预览会显示识别出的中文标记和候选数。
 3. 将游戏设为**无边框窗口或窗口模式**，点「开始识别」，切回游戏并打开地图。客户端只读取前台 `nightreign.exe` 客户区的可见画面。截图在本机内存中处理。
 4. 缩放或拖动时旧标记会暂时收起，画面稳定并重新定位后再画。叠加层允许鼠标穿透，可继续直接操作游戏。切出游戏会隐藏叠加层。
 5. 「打开本地地图」会带入最近一次成功识别的地形和能传递的建筑线索。可以继续手动补夜王、出生点等条件。开始另一局前点「新一局」；「暂停识别」停止读取屏幕。
@@ -36,14 +36,14 @@
 | 误识别 | 选一张战斗画面和一张菜单截图。应显示未识别到地图。只露出局部纹理、出现大块遮挡时允许暂时无标记。 |
 | 新一局 | 点「新一局」再打开不同地形，确认前局线索没有沿用。 |
 
-等待前台窗口时，检查游戏是否在前台以及任务管理器中是否为 `nightreign.exe`。如果截图测试正常而游戏内始终不显示，优先核对窗口模式、Windows 版本和游戏所在显示器。反馈时请附原始截图、游戏分辨率、Windows 缩放比例、窗口模式、客户端状态文字，以及哪个点应在哪里。首版尚待真实 Windows 游戏会话验证。
+等待前台窗口时，检查游戏是否在前台以及任务管理器中是否为 `nightreign.exe`。如果截图测试正常而游戏内始终不显示，优先核对窗口模式、Windows 版本和游戏所在显示器。反馈时请附原始截图、游戏分辨率、Windows 缩放比例、窗口模式、客户端状态文字，以及哪个点应在哪里。21 组缩放、平移合成测试中，七张地图的测试锚点最大偏差为 0.26 像素。真实游戏中的偏差仍待 Windows 实机验收。
 
 ## 维护与重建
 
 - `desktop/Client.cs`、`Capture.cs` 负责窗口、可见画面采集和透明叠加。`LocalWeb.cs` 同时用于离线启动器和桌面客户端，仅提供随包网页文件。
 - `recognition.py` 使用 SIFT 特征、RANSAC 拟合与局部图像相关度区分地形，再用不同尺寸的图标模板取得建筑线索。识别使用随包的七张底图和同一份 520 布局目录。
 - `worker.py` 通过匿名管道接收画面并返回结果。`build.py` 校验依赖 SHA-256、编译两个可执行文件、预计算地图特征并打包。`file_web.py` 生成适用于 file:// 的浏览器入口。
-- 在仓库根目录使用 Python 3、Mono 的 mcs 编译器和 WinForms、System.Drawing、System.Web.Extensions 程序集。构建命令如下。
+- 在仓库根目录使用 Python 3、mono-devel 的 mcs 编译器和 .NET Framework 4.7.2 参考程序集。构建命令如下。
 
 ```sh
 python3 -m venv .venv-build

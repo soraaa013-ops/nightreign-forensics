@@ -57,8 +57,8 @@ internal sealed class LocalWeb : IDisposable {
                     int n = header.Count;
                     if (n >= 4 && header[n-4] == 13 && header[n-3] == 10 && header[n-2] == 13 && next == 10) break;
                 }
-                var line = Encoding.ASCII.GetString(header.ToArray()).Split('\r')[0].Split(' ');
-                string path = line.Length == 3 ? line[1].Split('?')[0] : "";
+                var line = Encoding.ASCII.GetString(header.ToArray()).Split(new[] {'\r'})[0].Split(new[] {' '});
+                string path = line.Length == 3 ? line[1].Split(new[] {'?'})[0] : "";
                 if (path == "/") path = "/index.html";
                 string file = null;
                 bool ok = (line[0] == "GET" || line[0] == "HEAD") && files.TryGetValue(path, out file);

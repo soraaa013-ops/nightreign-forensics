@@ -22,13 +22,23 @@ assert mapped["state"]["mapType"]=="Default" and mapped["count"] and mapped["mar
 assert not other["marks"] and "state" not in other,other
 print("Windows worker loaded, registered the reference and rejected a non-map frame.")
 
+# Exercise the .NET sender, child process, image encoder and JSON result reader together.
+import tempfile
+with tempfile.TemporaryDirectory() as temp:
+    sample = Path(temp)/"map.bmp"
+    sample.write_bytes(raw)
+    check = subprocess.run([str(root/"NightreignMap.exe"),"--check-image",str(sample)],cwd=root,
+                           capture_output=True,timeout=90,check=True)
+    assert json.loads(check.stdout)["state"]["mapType"]=="Default"
+print("Packaged .NET client read a screenshot using the bundled engine.")
+
 # The desktop window starts the loopback web host before the user starts capture.
 import time
-program=subprocess.Popen([str(root/"Nightreign.exe")],cwd=root)
+program=subprocess.Popen([str(root/"NightreignMap.exe")],cwd=root)
 try:
     for attempt in range(50):
         if program.poll() is not None:
-            raise RuntimeError("Client exited before starting")
+            raise RuntimeError(f"Client exited before starting: {program.returncode:#x}")
         try:
             with urllib.request.urlopen("http://127.0.0.1:41953/data/map-runtime-v2.json",timeout=2) as response:
                 assert len(json.load(response)["records"])==520
