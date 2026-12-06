@@ -60,3 +60,9 @@ OpenCV 官方组织维护的图像处理库为 Apache-2.0；NumPy 项目使用 B
 ### 发布包复核
 
 解压后可在客户端目录运行 `runtime\python.exe -B windows-smoke.py`。先退出已运行的本地工具，释放 41953 端口。此检查会启动随包识别进程与桌面主程序，读取内置参考图、排除一张空白图，并通过本地网页服务检查 520 份档案。GitHub Actions 的 Windows 验证使用同一份已发布 ZIP。实际游戏画面、DPI、显示器与叠加位置仍按上方表格验收。
+
+### v0.1.2 验证记录
+
+已从 GitHub 下载最终两个 ZIP 并核对 SHA-256。Chromium 和 Firefox 使用解压后的「打开网页.html」完成地图筛选、商店检索、遗物检测和刷新恢复，测试期间 HTTP 请求数为零。Windows Server 2022 测试机已从发布包启动 NightreignMap.exe，验证桌面程序调用随包引擎读取截图、拒绝非地图画面，并通过本地服务读取 520 份布局。官方指南地图上的一处要塞将候选从 240 缩到 33，连续放大后保留该线索。[Windows 发布包测试记录](https://github.com/soraaa013-ops/nightreign-forensics/actions/runs/47605261149)
+
+待实测的部分是 Windows 玩家电脑上的真实游戏捕获与透明叠加，尤其是不同显示器 DPI、快速拖动、极端缩放和受遮挡的建筑图标。
