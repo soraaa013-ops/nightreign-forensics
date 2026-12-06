@@ -163,13 +163,12 @@ class Client : Form {
         running=false; revision++; timer.Stop(); engine.Dispose(); overlay.Dispose(); web.Dispose(); base.OnFormClosed(e);
     }
     [STAThread] static void Main(string[] args) {
-        if(args.Length==2 && args[0]=="--check-image") {
-            Console.OutputEncoding=new System.Text.UTF8Encoding(false);
+        if(args.Length==3 && args[0]=="--check-image") {
             try {
                 using(var engine=new Engine())
                 using(var image=new Bitmap(args[1]))
-                    Console.WriteLine(new JavaScriptSerializer().Serialize(engine.Read(image,true)));
-            } catch(Exception e) {Console.Error.WriteLine(e.Message); Environment.ExitCode=1;}
+                    File.WriteAllText(args[2],new JavaScriptSerializer().Serialize(engine.Read(image,true)));
+            } catch(Exception e) {File.WriteAllText(args[2], e.ToString()); Environment.ExitCode=1;}
             return;
         }
         try {

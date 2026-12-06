@@ -1,6 +1,6 @@
 # 黑夜君临工具 · Windows 交接
 
-版本为 desktop-v0.1.1。桌面识别是首个测试版。Windows 实机验收请按下面的顺序操作。[下载两个 ZIP](https://github.com/soraaa013-ops/nightreign-forensics/releases/tag/desktop-v0.1.1)
+版本为 desktop-v0.1.2。桌面识别是首个测试版。Windows 实机验收请按下面的顺序操作。[下载两个 ZIP](https://github.com/soraaa013-ops/nightreign-forensics/releases/tag/desktop-v0.1.2)
 
 ## 断网打开网页
 

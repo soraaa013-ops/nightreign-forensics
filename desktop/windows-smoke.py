@@ -27,9 +27,13 @@ import tempfile
 with tempfile.TemporaryDirectory() as temp:
     sample = Path(temp)/"map.bmp"
     sample.write_bytes(raw)
-    check = subprocess.run([str(root/"NightreignMap.exe"),"--check-image",str(sample)],cwd=root,
-                           capture_output=True,timeout=90,check=True)
-    assert json.loads(check.stdout)["state"]["mapType"]=="Default"
+    report = Path(temp)/"result.json"
+    check = subprocess.run([str(root/"NightreignMap.exe"),"--check-image",str(sample),str(report)],cwd=root,
+                           timeout=90)
+    assert report.exists(),check.returncode
+    result = report.read_text(encoding="utf-8-sig")
+    assert check.returncode == 0,result
+    assert json.loads(result)["state"]["mapType"]=="Default"
 print("Packaged .NET client read a screenshot using the bundled engine.")
 
 # The desktop window starts the loopback web host before the user starts capture.
